@@ -66,6 +66,11 @@ const REG=[
 // bölge gücü: ilk 5 bölge dik, sonrası daha yumuşak artar
 MOREREG();
 REG.forEach((r,i)=>r.p=i<5?i:i<12?4+(i-4)*.5:7.5+(i-11)*.28);
+// zorluk çarpanları, bot denemeleriyle bölge bölge ayarlandı
+// yd yol hasarı, yf yakıt tüketimi, yz yol zombisi canı · bd bina hasarı, bh düşman canı, bb patron canı, bn kalabalık
+{const YD=[1.08,1.08,1,1,1,1.3,1.35,1.3,1.15,1.2,1.4,1.4,1.65,1.35,1.75,1.65,1.45,1,1.6,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
+ BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.6,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.3,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
+REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{yd:YD[i],yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i],bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e})})}
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},

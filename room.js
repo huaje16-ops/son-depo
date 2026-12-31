@@ -105,12 +105,12 @@ const Room={
   chest(x){const m=prop('chest',1.05);m.position.set(x,0,-.1);m.rotation.y=.25;this.g.add(m);this.ch={x,m,on:1}},
   makeWaves(type){const p=this.i,ri=this.ri,mix={...this.rg.mix};if(p>2&&!mix.flyer)mix.flyer=2;if(ri==0&&p>3)mix.boomer=1;if(ri==0&&p>4)mix.spitter=1.5;
     const tot=Object.values(mix).reduce((a,b)=>a+b,0),K=()=>{let t=rnd(tot);for(const k in mix){t-=mix[k];if(t<=0)return k}return'walker'};
-    const n=Math.round(6+p*.85+Math.min(this.rp,8)*.45),w=[];const c=type=='e'?2:p<2?1:2;for(let k=0;k<c;k++){const a=[];for(let i=0;i<n*(c>1?.72:1);i++)a.push(K());if(type=='e'&&k==1)a.push('brute');w.push(a)}return w},
-  mulHp(){return Math.pow(1.78,this.rp)*(1+this.i*.1)},
+    const n=Math.round((6+p*.85+Math.min(this.rp,8)*.45)*this.rg.bn),w=[];const c=type=='e'?2:p<2?1:2;for(let k=0;k<c;k++){const a=[];for(let i=0;i<n*(c>1?.72:1);i++)a.push(K());if(type=='e'&&k==1)a.push('brute');w.push(a)}return w},
+  mulHp(){return Math.pow(1.78,this.rp)*(1+this.i*.1)*this.rg.bh},
   spawn(t,x,y,min){const d=ET[t],A=getActor('r'+t,d.r,d.h,d.tint,d.fat),hp=d.hp*this.mulHp();if(x===undefined){let k=0;do{const q=this.pf.length&&Math.random()<.45?pick(this.pf):null;x=q?rnd(q.x0+.6,q.x1-.6):rnd(2,this.W-1.5);y=q?q.y:0}while(Math.abs(x-this.p.x)<6&&k++<20)}
     if(d.fly)y=rnd(3,6);const e={t,d,A,x,y,vx:0,vy:0,hp,mhp:hp,f:-1,st:'in',T:.55,cd:rnd(.4,1.4),jt:rnd(1,2),ph:rnd(9),on:1,w:d.w,h:d.h,burn:0,slow:0,sc:1};if(min){e.sc=.75;e.hp=e.mhp=hp*.5}A.play(d.fly?'Flying_Idle':'Idle');A.root.scale.setScalar(.01);this.e.push(e);
     FX.dust(x,y+.3,3,0x5a4a40);PA.emit({x,y:y+.8,z:.3,l:.5,s:.4,s1:2.6,f:14,c:0xff5030});return e},
-  spawnBoss(){const D=BOSS[this.rg.boss],A=getActor('boss'+this.ri,D.r,D.h,D.tint,1.1),hp=this.rg.bhp||D.hp;this.boss={t:'boss',d:{...ET.brute,h:D.h,goo:D.goo,big:1,boss:1,dm:19,run:'Walk',$:60},D,A,x:this.W-4,y:7,vx:0,vy:0,hp,mhp:hp,f:-1,st:'drop',T:1.2,cd:1.4,w:1.4,h:D.h,burn:0,slow:0,sc:1,mi:0,ph:0,on:1};A.shadow(true);A.play(D.r=='ghost_skull'?'Flying_Idle':'Jump_Idle');this.e.push(this.boss);AU.play('roar',1);UI.toast(T(D.n[0],D.n[1])+'!');UI.boss(D)},
+  spawnBoss(){const D=BOSS[this.rg.boss],A=getActor('boss'+this.ri,D.r,D.h,D.tint,1.1),hp=(this.rg.bhp||D.hp)*this.rg.bb;this.boss={t:'boss',d:{...ET.brute,h:D.h,goo:D.goo,big:1,boss:1,dm:19,run:'Walk',$:60},D,A,x:this.W-4,y:7,vx:0,vy:0,hp,mhp:hp,f:-1,st:'drop',T:1.2,cd:1.4,w:1.4,h:D.h,burn:0,slow:0,sc:1,mi:0,ph:0,on:1};A.shadow(true);A.play(D.r=='ghost_skull'?'Flying_Idle':'Jump_Idle');this.e.push(this.boss);AU.play('roar',1);UI.toast(T(D.n[0],D.n[1])+'!');UI.boss(D)},
   floorAt(x,y,w=.2){let f=0;for(const q of this.pf)if(x>q.x0-w&&x<q.x1+w&&q.y<=y+.05&&q.y>f)f=q.y;return f},
   /* ---- hasar ---- */
   hitE(e,dmg,o={}){if(e.st=='dead'||e.st=='in')return;const p=this.p;let c=o.nc?0:Math.random()<p.crit;if(c)dmg*=2;if(e.d.big)dmg*=1+p.big;if(p.rage&&p.hp<p.mhp/2)dmg*=1.6;e.hp-=dmg;e.A.flash();
@@ -127,7 +127,7 @@ const Room={
   loot(t,x,y,v){let m;if(t=='$')m=prop('coin',.62);else if(t=='f'){const K=new Kit();K.box(0,0,0,.4,.3,.16,0x9a5cff);K.box(.24,.02,0,.16,.14,.12,0xd8c0ff);K.box(-.08,.2,0,.16,.14,.12,0xd8c0ff);K.box(0,0,.09,.2,.12,.02,0xffffff);m=K.mesh()}else if(t=='p'){const K=new Kit();K.cyl(0,0,0,.2,.12,0x9fb2c6,0,Math.PI/2);for(let i=0;i<6;i++)K.box(Math.cos(i*TAU/6)*.24,Math.sin(i*TAU/6)*.24,0,.1,.1,.1,0x9fb2c6,i*TAU/6);K.cyl(0,0,.05,.08,.06,0x35353a,0,Math.PI/2);m=K.mesh()}else{const K=new Kit();K.box(0,0,0,.42,.34,.2,0xf2f0ea);K.box(0,0,.11,.24,.08,.02,0xd03030);K.box(0,0,.11,.08,.24,.02,0xd03030);m=K.mesh()}
     m.position.set(x,y,.3);this.g.add(m);this.lo.push({t,x,y,vx:rnd(-3.5,3.5),vy:rnd(4,8),v,m,T:0})},
   blast(x,y,r,dp,de){FX.boom(x,y,r/2.6);const p=this.p;if(dp&&Math.hypot(p.x-x,p.y+.9-y)<r)this.hurt(dp,Math.sign(p.x-x));if(de)for(const e of this.e)if(e.st!='dead'&&e.st!='in'&&Math.hypot(e.x-x,e.y+e.h/2-y)<r+e.w)this.hitE(e,de,{nc:1,vx:(e.x-x)*8,c:'#ffb060'});for(const b of this.br)if(b.on&&Math.hypot(b.x-x,b.y+.5-y)<r+.4)b.hp=Math.min(b.hp,.1),b.f=.12},
-  hurt(d,dir=0){const p=this.p;if(p.inv>0||this.dead||this.gone)return;d*=p.arm;p.hp-=d;p.inv=.75;p.A.flash();p.hurtT=.25;p.vx+=dir*5;float(p.x,p.y+2.2,'-'+Math.round(d),'#ff5a4a',1.1);AU.play('hurt',.8);shake(.28);E.stop=.05;UI.hit(d/p.mhp*1.6);
+  hurt(d,dir=0){const p=this.p;if(p.inv>0||this.dead||this.gone)return;d*=p.arm*this.rg.bd;p.hp-=d;p.inv=.75;p.A.flash();p.hurtT=.25;p.vx+=dir*5;float(p.x,p.y+2.2,'-'+Math.round(d),'#ff5a4a',1.1);AU.play('hurt',.8);shake(.28);E.stop=.05;UI.hit(d/p.mhp*1.6);
     if(p.hp<=0){if(p.lives>0){p.lives--;p.hp=p.mhp*.5;p.inv=2.2;FX.ring(p.x,p.y+1,0xffe080,10);FX.heal(p.x,p.y+1);AU.play('power',.9);UI.toast(T('İKİNCİ ŞANS!','SECOND CHANCE!'));for(const e of this.e)if(e.st!='dead'&&!e.d.boss)e.vx=(e.x>p.x?1:-1)*12;return}
       p.hp=0;this.dead=1;this.dT=2;p.A.play('Death',{once:true});slowmo(.3,.9);AU.play('lose',.7)}},
   /* ---- oyuncu ---- */

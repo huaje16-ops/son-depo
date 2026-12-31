@@ -101,14 +101,14 @@ const Drive={
     const r=Math.random,rg=this.rg,d=rg.dist;this.q=[];let x=26;const mx=Object.entries(rg.mix).filter(e=>e[0]!='spitter');
     const tot=mx.reduce((a,b)=>a+b[1],0),kind=()=>{let t=r()*tot;for(const[k,w]of mx){t-=w;if(t<=0)return k}return'walker'};
     while(x<d-8){const p=x/d,n=1+(r()*(2+p*4+Math.min(this.rp,8)*.5)|0);for(let i=0;i<n;i++)this.q.push([x+i*rnd(.7,1.5),'z',kind()]);x+=rnd(7,15)-p*3-Math.min(2.4,this.rp*.32)}
-    const ob=[['crate',3],['barrel',2.4],['wreck',2],['spike',1.5],['mine',1.7],['rock',1.7],['fire',1.6],['wall',1.7]].slice(0,Math.min(8,3+this.ri)),ow=ob.reduce((a,b)=>a+b[1],0),gap=Math.max(.52,1-.065*this.rp);
+    const ob=[['crate',3],['barrel',2.4],['wreck',2],['spike',1.5],['mine',1.7],['rock',1.7],['fire',1.6],['wall',1.7]].slice(0,Math.min(8,3+this.ri)),ow=ob.reduce((a,b)=>a+b[1],0),gap=Math.max(.45,1-.075*this.rp);
     for(x=45;x<d-20;x+=rnd(22,40)*gap){if(this.T.rampAt(x)||this.T.rampAt(x+3)||this.T.rampAt(x-3))continue;let t=r()*ow,k='crate';for(const[n,w]of ob){t-=w;if(t<=0){k=n;break}}this.q.push([x,k])}
     for(x=30;x<d-10;x+=rnd(14,26)){const n=5;for(let i=0;i<n;i++)this.q.push([x+i*1.1,'coin',Math.sin(i/(n-1)*Math.PI)*1.2+1.1])}
     for(const R of this.T.ramps)for(let i=0;i<6;i++)this.q.push([R[0]+R[1]+2+i*1.6,'coin',R[2]+1.6+Math.sin((i+1)/7*Math.PI)*1.8,1]);
     for(x=d*.3;x<d-30;x+=d*.27)this.q.push([x+rnd(-12,12),'fuel']);
     this.q.sort((a,b)=>a[0]-b[0]);this.qi=0},
   spawn(e){const[x,t,a,abs]=e,y=this.T.h(x);
-    if(t=='z'){if(this.z.length>26)return;const d=ET[a],A=getActor('d'+a,d.r,d.h,d.tint,d.fat);const z={x,y,z:rnd(-1.5,1.5),t:a,d,A,hp:(d.big?70:d.hp*.8)*Math.pow(1.62,Math.min(this.rp,6))*Math.pow(1.25,Math.max(0,this.rp-6))*(this.ri>11?1.25:1),st:0,at:0,ph:rnd(9)};A.root.position.set(x,y,z.z);A.play(d.run,{speed:rnd(.8,1.2)});A.mx.update(rnd(1));this.z.push(z)}
+    if(t=='z'){if(this.z.length>26)return;const d=ET[a],A=getActor('d'+a,d.r,d.h,d.tint,d.fat);const z={x,y,z:rnd(-1.5,1.5),t:a,d,A,hp:(d.big?70:d.hp*.8)*Math.pow(1.62,Math.min(this.rp,6))*Math.pow(1.25,Math.max(0,this.rp-6))*(this.ri>11?1.25:1)*this.rg.yz,st:0,at:0,ph:rnd(9)};A.root.position.set(x,y,z.z);A.play(d.run,{speed:rnd(.8,1.2)});A.mx.update(rnd(1));this.z.push(z)}
     else{const o={x,t,y,on:1};
       if(t=='crate'){const K=new Kit(),n=2+(Math.random()*2|0);for(let i=0;i<n;i++)for(let j=0;j<2;j++){K.box(0,.42+i*.82,-.75+j*1.1,.8,.8,.95,i%2^j?0xa8743c:0x8f6032);K.box(-.41,.42+i*.82,-.75+j*1.1,.04,.12,.95,0x5c3a1e)}o.m=K.mesh();o.hp=1;o.w=.6}
       else if(t=='barrel'){const K=new Kit();for(let j=0;j<2;j++){K.cyl(j*.1,.55,-.55+j*1,.38,1.1,0xb8321f);K.cyl(j*.1,.55,-.55+j*1,.395,.2,0xe8c040);K.cyl(j*.1,1.1,-.55+j*1,.3,.06,0x5a1a12)}o.m=K.mesh();o.w=.6}
@@ -122,7 +122,7 @@ const Drive={
       else if(t=='fuel'){const K=new Kit();K.box(0,.5,0,.62,.8,.36,0xd03020);K.box(0,.5,.19,.36,.4,.02,0xffe0a0);K.box(-.1,.98,0,.3,.1,.12,0x3a3a3e);K.cyl(.22,.98,0,.07,.18,0xe8c040);o.m=K.mesh();o.y=y+.5;o.w=.8}
       o.m.position.set(x,o.y,0);if(t!='coin'&&t!='fuel')o.m.rotation.z=Math.atan(this.T.slope(x));scene.add(o.m);this.it.push(o)}},
   addCash(k,n,x,y,z=1){n=n*.85*this.rg.mul*(this.car.st.t=='loot'?1.3:1);this.cash[k]+=n;if(x!==undefined)float(x,y,'+$'+N(n),'#ffd84a',z)},
-  hurt(d,w){const c=this.car;if(window.DMG)DMG[w||'?']=(DMG[w||'?']||0)+d/c.mhp;if(c.hp<=0||this.done)return;c.hp-=d;UI.hit(d/c.mhp);if(c.hp<=0){c.hp=0;FX.boom(c.x,c.y+.5,1.6);slowmo(.35,.7);c.vy+=6;c.w+=rnd(-3,3);this.finish('wreck')}},
+  hurt(d,w){const c=this.car;d*=this.rg.yd;if(window.DMG)DMG[w||'?']=(DMG[w||'?']||0)+d/c.mhp;if(c.hp<=0||this.done)return;c.hp-=d;UI.hit(d/c.mhp);if(c.hp<=0){c.hp=0;FX.boom(c.x,c.y+.5,1.6);slowmo(.35,.7);c.vy+=6;c.w+=rnd(-3,3);this.finish('wreck')}},
   finish(w){if(this.done)return;this.done=w;this.endT=w=='arrive'?2.1:1.7;if(w=='arrive'){AU.play('win',.7);AU.play('skid',.5);UI.toast(T('VARDIN!','ARRIVED!'))}else{AU.play('lose',.6);UI.toast(w=='fuel'?T('YAKIT BİTTİ','OUT OF FUEL'):T('ARAÇ PATLADI','WRECKED'))}},
   kill(z,vx,how){if(z.st==2)return;z.st=2;z.at=0;const g=z.d.goo;this.k++;S.kills++;ev('kill');this.combo++;this.ct=2.4;ev('combo',this.combo,1);{const c=this.car,t=c.st.t;if(t=='rush')c.nit=Math.min(c.mn,c.nit+.07);if(t=='grind'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.0013)}const m=1+Math.min(1.5,this.combo*.04);
     this.addCash('kill',z.d.$*.42*m,z.x,z.y+z.d.h+.3,z.d.big?1.4:.9);AU.play(pick(['splat1','splat2','splat3']),.75);if(Math.random()<.3)AU.play(pick(['z1','z2','z4']),.45);
@@ -159,7 +159,7 @@ const Drive={
   update(dt){
     const c=this.car,st=c.st,rg=this.rg;this.t+=dt;c.inv-=dt;const n=Math.max(1,Math.ceil(dt*150));for(let i=0;i<n;i++)this.phys(dt/n);
     this.T.ensure(c.x);
-    if(!this.done){const eco=st.t=='eco'?.85:1;if(c.gas)c.fuel-=dt*eco;else c.fuel-=dt*.12;if(st.t=='heal'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.011*dt);if(c.fuel<0)c.fuel=0}
+    if(!this.done){const eco=(st.t=='eco'?.85:1)*rg.yf;if(c.gas)c.fuel-=dt*eco;else c.fuel-=dt*.12;if(st.t=='heal'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.011*dt);if(c.fuel<0)c.fuel=0}
     // hava ve takla ödülü
     if(!c.on){c.airT+=dt;if(c.airT>.45&&!S.tut.t&&!this.done){S.tut.t=1;UI.toast(T('▲ ▼ ile burnunu ayarla!','Use ▲ ▼ to tilt!'))}c.flip+=c.w*dt}else{if(c.airT>.75&&c.hp>0&&!this.done){const f=Math.round(Math.abs(c.flip)/TAU);ev('air');if(f)ev('flip',f);this.addCash('air',c.airT*4+f*25,c.x,c.y+2.6,1.2);UI.toast(f?(f>1?f+'x ':'')+T('TAKLA!','FLIP!'):T('UÇUŞ!','AIRTIME!'),1);AU.play('metal2',.5);FX.dust(c.x,c.y-.5,7,rg.gr);shake(.2)}c.airT=0;c.flip=0}
     // ters kaldıysa toparla
