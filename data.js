@@ -67,10 +67,12 @@ const REG=[
 MOREREG();
 REG.forEach((r,i)=>r.p=i<5?i:i<12?4+(i-4)*.5:7.5+(i-11)*.28);
 // zorluk çarpanları, bot denemeleriyle bölge bölge ayarlandı
-// yd yol hasarı, yf yakıt tüketimi, yz yol zombisi canı · bd bina hasarı, bh düşman canı, bb patron canı, bn kalabalık
-{const YD=[1.08,1.08,1,1,1,1.3,1.35,1.3,1.15,1.2,1.4,1.4,1.65,1.35,1.75,1.65,1.45,1,1.6,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
- BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.6,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.3,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
-REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{yd:YD[i],yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i],bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e})})}
+// yd yol hasarı, yf yakıt tüketimi, yz yol zombisi canı · bd bina hasarı, bh düşman canı, bb patron canı, bn kalabalık · be bina parası (yolun gerisinde kalmasın)
+{const YD=[1.08,1.08,1,1,1,1.15,1.3,1.3,1.15,.9,1.25,1.35,1.5,1.3,1.75,1.65,1.2,1,1.45,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
+ BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.6,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.2,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
+REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/4,0,1),yd:YD[i],yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i],bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e});
+// ucuzlayan yükseltmelerin karşılığı: 6. bölgeden sonra düşmanlar biraz daha güçlü
+if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}})}
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},
@@ -98,7 +100,10 @@ const CUP=[
  {k:'arm',i:'shield-chevron',n:['Testere','Saw blade'],d:['Ezme gücü, zırh','Crush power, armor'],c:60},
  {k:'fuel',i:'gas-pump',n:['Depo','Fuel tank'],d:['Daha uzak yol','Longer range'],c:50}
 ];
-const upCost=(car,u,l)=>Math.round(CUP[u].c*1.28*Math.pow(1.86,l)*CARD[car].t/5)*5;
+// yetişme indirimi: başka araçta ya da silahta zaten çıktığın kademeye kadar yarı fiyat
+const carOld=(u,l)=>Object.values(S.cars).some(c=>(c[CUP[u].k]||0)>l),wpnOld=l=>Object.values(S.wpns).some(x=>x>l);
+const grow=(a,b,k,l)=>Math.pow(a,Math.min(l,k))*Math.pow(b,Math.max(0,l-k));
+const upCost=(car,u,l)=>Math.round(CUP[u].c*1.15*grow(1.82,1.71,8,l)*CARD[car].t*(carOld(u,l)?.5:1)/5)*5;
 /* ---------- silahlar ---------- */
 const WPN=[
  {m:'blaster_b',n:['Tabanca','Pistol'],s:'pistol',dmg:11,rate:3.2,sp:.04,v:30,star:0,lv:1,sc:.95},
@@ -116,14 +121,14 @@ const WPN=[
  {m:'blaster_o',n:['Kara Delik','Black Hole'],s:'laser',dmg:46,rate:1,sp:0,v:15,hole:1,frag:50,sc:1.2,i:'circle-notch',d:['Düşmanları içine çekip ezer','Pulls enemies in and crushes them']}
 ];
 const WB=[125,255,500,950,1650,2600,500,900,1500,2200,2900,3800];
-const wpnUp=(w,l)=>({c:Math.round(WB[w]*Math.pow(1.36,l-1)/5)*5,p:Math.round((3+Math.min(w,6)*1.5)*Math.pow(l>20?1.13:1.17,l-1)*(l>20?1.9:1))});
+const wpnUp=(w,l)=>{const k=wpnOld(l)?.5:1;return{c:Math.round(WB[w]*grow(1.36,1.31,14,l-1)*k/5)*5,p:Math.max(1,Math.round((3+Math.min(w,6)*1.5)*grow(1.155,1.08,12,l-1)*k))}};
 const HUP=[
  {k:'hp',i:'heart',n:['Can','Health'],d:l=>T(`+${l*15} can`,`+${l*15} health`),c:80},
  {k:'dmg',i:'sword',n:['Güç','Power'],d:l=>T(`+%${l*8} hasar`,`+${l*8}% damage`),c:110},
  {k:'arm',i:'shield',n:['Zırh','Armor'],d:l=>T(`-%${Math.round(100-100*Math.pow(.95,l))} alınan hasar`,`-${Math.round(100-100*Math.pow(.95,l))}% damage taken`),c:95},
  {k:'luck',i:'star',n:['Şans','Luck'],d:l=>T(`+%${l*3} kritik, nadir güçler`,`+${l*3}% crit, rarer powers`),c:120}
 ];
-const heroUp=(h,l)=>Math.round(HUP[h].c*1.2*Math.pow(1.5,l)/5)*5;
+const heroUp=(h,l)=>Math.round(HUP[h].c*1.2*grow(1.5,1.43,15,l)/5)*5;
 /* ---------- güçler (her binada sıfırlanır) ---------- */
 const PW=[
  {k:'dmg',i:'sword',r:0,x:5,n:['Ağır Mermi','Heavy Rounds'],d:['+%20 hasar','+20% damage'],f:p=>p.dmg*=1.2},
