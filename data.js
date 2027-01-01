@@ -5,7 +5,7 @@ const S={lang:null,cash:0,parts:0,reg:0,open:0,arrived:[0],best:[0],won:[0],car:
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function load(d){try{const j=d||JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(j)Object.assign(S,j)}catch(e){}}
 const T=(a,b)=>S.lang==='en'?b:a;
-const N=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':''+n};
+const N=n=>{n=Math.round(n);return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':''+n};
 
 /* ---------- bölgeler ---------- */
 // 13-30. bölgeler: kısa tablodan üretilir
@@ -30,13 +30,45 @@ function MOREREG(){
  [['Fırtına Burnu','Storm Cape'],['Deniz Feneri','Lighthouse'],[0x101c30,0x3c5c80,0xa8c0d0],0x647478,0x48525c,0x3c4854,[['lighthouse',.8,10],['rock_large',3,1.6],['rock_tall',2.4,3.6],['lamp',1.4,3.4],['container',1,2.8]],'rain',[0x4c6884,0xffe060,'station',0xe8f4ff],'lighthouse','kraken',2.7],
  [['Uzay Üssü','Space Base'],['Fırlatma Rampası','Launch Pad'],[0x04040c,0x141c3c,0x6878b0],0xa8a8b4,0x5c5e6c,0x6c6c7c,[['rocketp',1.4,9],['satellite_dish',2,3.4],['hangar',.8,4.4],['generator_large',2,1.6],['meteor',1.4,1.4]],'spore',[0x707890,0x50c8ff,'lab',0xf0f8ff],'satellite_dish','cosmos',2.6],
  [['Cehennem Kapısı','Hell Gate'],['Kemik Kalesi','Bone Keep'],[0x100406,0x7c1010,0xffa030],0x442c2c,0x34242a,0xb83010,[['lavarock',4,2.2],['obelisk',2.4,5],['deadtree',2,3],['column_broken',2,2.6],['rock_tall',2,4.6]],'ash',[0x6c3430,0xff5010,'factory',0xffc090],'obelisk','bone',3.1],
- [['Son Depo','The Last Depot'],['Ana Depo','Main Depot'],[0x0c1424,0x50406c,0xffc070],0x6c6460,0x3c3a40,0x443c40,[['silo',3,5.4],['container',2.4,3],['turret',1.6,2.4],['pump',1.2,3.6],['lamp',2.4,3.6],['barrels',2,1.4],['neon',.8,4]],'ember',[0x6c6878,0xffc62e,'station',0xfff0d0],'silo','final',2.9]];
+ [['Son Depo','The Last Depot'],['Ana Depo','Main Depot'],[0x0c1424,0x50406c,0xffc070],0x6c6460,0x3c3a40,0x443c40,[['silo',3,5.4],['container',2.4,3],['turret',1.6,2.4],['pump',1.2,3.6],['lamp',2.4,3.6],['barrels',2,1.4],['neon',.8,4]],'ember',[0x6c6878,0xffc62e,'station',0xfff0d0],'silo','final',2.9],
+ // 2. perde: 31-60
+ [['Duvarın Ötesi','Beyond the Wall'],['Sınır Kapısı','Border Gate'],[0x24405c,0x8ab0b8,0xffe8b8],0x9aa468,0x6c6860,0x6e5a3c,[['fence',4,1],['turret',1.6,2.4],['tree_oak',2.4,4.2],['rock_large',2,1.4],['lamp',1.4,3.4]],'dust',[0x7c8a78,0xffb030,'station',0xfff0d0],'hangar','gatekeeper',2.2],
+ [['Dinozor Vadisi','Dino Valley'],['Fosil Müzesi','Fossil Museum'],[0x1c4a5c,0x70b078,0xfff0a8],0x6c9a4c,0x7c6848,0x7c5430,[['tree_palm',4,5.2],['tree_fat',3,4.4],['bush_large',3,1.2],['rock_tall',2,4.6],['mushroom_red',1,1.4]],'leaf',[0x8a7448,0x60c868,'mine',0xfff0c0],'building_g','rex',2.5],
+ [['Robot Çölü','Robot Desert'],['Robot Fabrikası','Robot Factory'],[0x303c58,0xc8a080,0xffe8c0],0xc8a878,0x6c6460,0x8c6c4c,[['turret_double',2,2.4],['generator_large',1.6,1.8],['satellite_dish',1,3.2],['container',1.6,2.8],['rock_small',2,.9]],'dust',[0x6c7480,0xff6a30,'lab',0xe8f0ff],'generator_large','mecha',2.3],
+ [['Sarmaşık Şehir','Overgrown City'],['Çöken Otel','Collapsed Hotel'],[0x1c3c44,0x5c9880,0xe0f0b0],0x5c8450,0x56605a,0x4c5038,[['skyscraper_c',1.3,13],['building_f',1.6,9],['tree_oak',4,4.6],['bush_large',3,1.3],['lamp',1.4,3.4]],'leaf',[0x5c7c68,0xc8f060,'hospital',0xf0ffe0],'skyscraper_c','vine',2.0],
+ [['Buzdağı Limanı','Iceberg Port'],['Donmuş Tersane','Frozen Shipyard'],[0x14305c,0x70a8d0,0xf0f8ff],0xdceaf4,0x6c8498,0x5484a8,[['crystal',4,2.4],['container',2.4,2.8],['tree_pine',2,4.6],['silo',1,4.6],['rock_tall',1.6,4]],'snow',[0x5c84a8,0xffa050,'station',0xe8f8ff],'hangar','walrus',2.6],
+ [['Hamburger Kenti','Burger Town'],['Dev Mutfak','Giant Kitchen'],[0x5c3c8c,0xf0907c,0xffe8a8],0xe8b868,0x8c5c4c,0xb06c3c,[['burger',3,2.6],['pizza',2,.3],['ice_cream',2,3.2],['donut',2,1.4],['neon',1.4,4]],'ember',[0xc8604c,0xffe060,'market',0xfff4d8],'building_e','chef',2.2],
+ [['Ejder Dağı','Dragon Mountain'],['Ejder Yuvası','Dragon Nest'],[0x200c1c,0x8c3440,0xffb868],0x6c5450,0x544448,0x5c302c,[['rock_tall',5,6.5],['lavarock',2.4,2],['deadtree',2,3.4],['column_broken',1.6,2.6]],'ash',[0x7c4440,0xffa030,'factory',0xffd8a0],'obelisk','dragon',3.1],
+ [['Batık Şehir','Sunken City'],['Su Altı Metrosu','Flooded Metro'],[0x082438,0x2c7c90,0xa0f0e0],0x4c8080,0x3c5c64,0x2c4c54,[['building_h',1.8,8],['column_broken',3,2.6],['crystal',2,1.8],['rock_large',2,1.5],['container',1.2,2.8]],'rain',[0x3c6c80,0x60ffe0,'station',0xd8fffc],'building_h','squid',2.4],
+ [['Kızıl Ay','Crimson Moon'],['Ay Tapınağı','Moon Temple'],[0x14040c,0x6c1830,0xff8070],0x7c4c50,0x503840,0x5c2c38,[['obelisk',2.4,5.4],['column',2.4,3.6],['meteor',2.4,2],['rock_tall',2.4,4.6]],'ember',[0x803848,0xffd080,'mine',0xffd0c8],'obelisk','lunar',2.9],
+ [['Gemi Mezarlığı','Ship Graveyard'],['Paslı Tanker','Rusty Tanker'],[0x202c38,0x74888c,0xf0d8a8],0xb89c74,0x5c5854,0x6c4c34,[['container',4,3.2],['barrels',3,1.5],['silo',1.4,5],['generator',1.4,1.6],['hangar',.6,4.4]],'rain',[0x8c5c40,0x50b8d0,'factory',0xfff0d0],'hangar','anchor',2.5],
+ [['Gül Bahçesi','Rose Garden'],['Kraliçe Sarayı','Queen Palace'],[0x503078,0xe08cb0,0xffe8d0],0x70a860,0x8c6c78,0x704c4c,[['cupcake',1,2],['tree_fat',4,4.4],['column',2.4,3.6],['bush_large',4,1.3],['mushroom_red',2,1.6]],'leaf',[0xb06080,0xffe0a0,'hospital',0xfff0f4],'building_d','queen',2.3],
+ [['Elektrik Ovası','Electric Plains'],['Trafo Merkezi','Power Station'],[0x10183c,0x4860a8,0xf0e878],0x6c7458,0x484c58,0x484434,[['generator_large',2.4,2.2],['lamp',4,4],['turret_double',1.4,2.4],['silo',1.4,4.6],['fence',3,1]],'rain',[0x50608c,0xfff040,'lab',0xf8ffd8],'generator_large','volt',2.6],
+ [['Arı Vadisi','Bee Valley'],['Dev Kovan','Giant Hive'],[0x3c68a8,0xf0c868,0xfff4c0],0xc8a840,0x7c6440,0x8c5c24,[['tree_autumn',4,5],['stump',2,1],['mushroom_red',2,2.4],['bush_large',3,1.2],['pumpkin',2,1]],'leaf',[0xc08c30,0xff7030,'factory',0xfff4b8],'building_c','bee',2.4],
+ [['Kırık Arena','Broken Arena'],['Eski Stadyum','Old Stadium'],[0x2c2c40,0xa87860,0xffe0a0],0xa88c68,0x6c5c54,0x6c4834,[['column',3,4],['column_broken',3,2.8],['tent',2,2.4],['lamp',2.4,4.2],['turret',1.2,2.4]],'dust',[0x8c6c58,0xf04838,'market',0xfff0c8],'building_b','gladiator',2.7],
+ [['Tuz Gölü','Salt Lake'],['Tuz Madeni','Salt Mine'],[0x3c70a0,0xb8d8e0,0xfffaf0],0xf0ece0,0x9c948c,0xc8b8a8,[['crystal_rock',5,1.8],['rock_small',3,1],['cactus',1.6,2.4],['pump',1.2,3.4],['generator',1,1.6]],'dust',[0xa8a0a0,0x40b8e0,'mine',0xffffff],'generator_large','crabking',1.9],
+ [['Kara Orman','Black Forest'],['Cadı Kulübesi','Witch Hut'],[0x080c18,0x283850,0x88a0b0],0x2c4038,0x34383c,0x24282c,[['tree_dark',5,5.6],['deadtree',3,4],['pumpkin',2,1.2],['mushroom_red',2,2],['grave',1.4,1.3]],'spore',[0x40485c,0xa070ff,'hospital',0xd8d0ff],'building_g','witch',2.8],
+ [['Hava Üssü','Air Base'],['Kontrol Kulesi','Control Tower'],[0x284870,0x8cb8d8,0xfff0d0],0x8c9470,0x50545c,0x605840,[['hangar',1.4,5],['turret_double',2,2.4],['satellite_dish',1.6,3.6],['silo',1.6,5],['lamp',2.4,3.6]],'dust',[0x64788c,0xff5040,'station',0xf0f8ff],'satellite_dish','pilot',2.0],
+ [['Altın Şehir','Golden City'],['Kraliyet Hazinesi','Royal Treasury'],[0x3c2860,0xe89850,0xfff0a0],0xe0b050,0x9c7440,0xa86c28,[['obelisk',2,5.6],['column',3,4],['building_d',1.2,7],['tree_palm',2.4,5],['skyscraper_b',.8,14]],'ember',[0xb88838,0x40d8c8,'market',0xfff4c0],'skyscraper_b','midas',2.4],
+ [['Volkan Adası','Volcano Island'],['Magma Laboratuvarı','Magma Laboratory'],[0x140810,0x90281c,0xffb040],0x50383c,0x40302f,0xc84818,[['lavarock',5,2.6],['rock_tall',3,6],['tree_palm',1.4,4.6],['generator_large',1,2]],'ash',[0x783028,0xffc040,'lab',0xffd0a0],'building_f','magma',3.2],
+ [['Zaman Çatlağı','Time Rift'],['Saat Kulesi','Clock Tower'],[0x1c0c38,0x7c48b0,0x90f0ff],0x6c60a0,0x484468,0x403468,[['crystal',4,2.8],['column_broken',3,3],['ferris',.8,9],['obelisk',1.4,5],['neon',1.4,4]],'spore',[0x6450a0,0x70ffe8,'lab',0xe8e0ff],'building_b','chronos',2.6],
+ [['Uzaylı Bozkırı','Alien Steppe'],['Uzaylı Kovanı','Alien Hive'],[0x0c2030,0x30887c,0xd0ff90],0x608850,0x40504c,0x3c5844,[['mushroom_red',4,4.6],['crystal',3,2.4],['meteor',2,2.2],['satellite_dish',1,3.4]],'spore',[0x487c68,0xd060ff,'mine',0xe0ffd0],'satellite_dish','brood',2.7],
+ [['Tank Mezarlığı','Tank Graveyard'],['Zırh Atölyesi','Armor Works'],[0x28302c,0x7c8468,0xf0e0b0],0x7c7454,0x4c4c44,0x50442c,[['tank',1.6,2.4],['tank_heavy',1.2,2.8],['turret',1.6,2.4],['barrels',2,1.4],['container',1.4,2.8]],'ash',[0x60684c,0xff8830,'factory',0xfff0c8],'hangar','warlord',2.5],
+ [['Kutup Işıkları','Northern Lights'],['Aurora Üssü','Aurora Base'],[0x041828,0x187868,0x90ffc0],0xc8e0ec,0x607c8c,0x48788c,[['tree_pine',5,5.2],['crystal',2.4,2.4],['rock_tall',2,4.4],['satellite_dish',1,3.4]],'snow',[0x3c7890,0x70ffb0,'station',0xe0fff4],'hangar','aurora',2.6],
+ [['Gölge Şehir','Shadow City'],['Gölge Kulesi','Shadow Tower'],[0x040408,0x28203c,0xa070b0],0x34303c,0x28262e,0x201c28,[['skyscraper_c',1.8,18],['skyscraper_a',1.6,14],['building_h',1.4,9],['lamp',3,3.6],['deadtree',1.4,3.2]],'rain',[0x403850,0xff4070,'lab',0xe0d0ff],'skyscraper_c','shadow',2.0],
+ [['Mercan Koyu','Coral Cove'],['Mercan Mağarası','Coral Cave'],[0x1c5088,0x60c8c8,0xffd0b8],0xf0c8a0,0x94807c,0xd07c64,[['crystal_rock',3,2.2],['tree_palm',4,5],['umbrella',2,2.2],['rock_large',2,1.6],['mushroom_red',2,2]],'ember',[0xc86c68,0x50e0e0,'hospital',0xfff0e8],'building_d','coral',2.2],
+ [['Mars Kolonisi','Mars Colony'],['Kırmızı Kubbe','Red Dome'],[0x180c10,0x984830,0xffc890],0xc06840,0x705048,0x8c3c24,[['rocketp',1,9],['rover',2.4,1.4],['silo',2,4.8],['satellite_dish',1.6,3.2],['rock_large',3,1.8]],'dust',[0x905040,0x60d0ff,'station',0xffe8d8],'silo','martian',2.9],
+ [['Kristal Ova','Crystal Plains'],['Kristal Saray','Crystal Palace'],[0x1c2068,0x6c90e8,0xffd8f8],0x9ca8e0,0x686c98,0x5c60a8,[['crystal',6,3.4],['crystal_rock',3,2],['column',1.6,4],['obelisk',1.4,5]],'spore',[0x5c68b8,0xff90f0,'mine',0xf0f0ff],'obelisk','prism',2.5],
+ [['Kemik Çölü','Bone Desert'],['Titan İskeleti','Titan Skeleton'],[0x2c2028,0xa07860,0xfff0c8],0xd8c8a0,0x80746c,0x94785c,[['column_broken',4,3],['grave',3,1.6],['deadtree',3,3.8],['rock_tall',2.4,6],['cactus',1.6,2.4]],'dust',[0x90806c,0xff6048,'factory',0xfff4d8],'building_f','triceratank',3.0],
+ [['Kıyametin Kalbi','Heart of Doom'],['Zombi Yuvası','Zombie Nest'],[0x0c0408,0x6c0c24,0xa0ff50],0x3c3030,0x30282c,0x4c1420,[['lavarock',3,2.6],['deadtree',4,4.4],['obelisk',2,6],['mushroom_red',2,3.4],['grave',2,1.5]],'ash',[0x582830,0x90ff40,'hospital',0xe0ffc0],'building_g','nest',3.2],
+ [['Yeni Dünya','New World'],['Son Kale','The Last Citadel'],[0x183058,0xe0906c,0xfff0a8],0x84a868,0x5c5c64,0x5c5040,[['skyscraper_b',1.4,18],['skyscraper_c',1.4,16],['turret_double',2,2.6],['tree_oak',3,4.8],['rocketp',.6,9],['neon',1,4]],'ember',[0x6c7088,0xffd040,'lab',0xfff8e0],'skyscraper_b','emperor',3.0]];
+ const M2=[{raptor:3,runner:3,armor:2,boomer:2,spitter:2},{raptor:4,dog:2,imp:2,brute:2,skel:2},{gunner:4,armor:3,slime:2,boomer:2,runner:2},{slime:3,spitter:3,crawler:3,raptor:2,brute:1},{dog:3,gunner:2,imp:2,armor:2,brute:2},{imp:3,skel:3,boomer:3,slime:2,raptor:2}];
  const M=[{walker:2,runner:3,dog:3,boomer:2,spitter:2},{walker:3,spitter:4,crawler:3,boomer:3,flyer:1},{skel:4,runner:3,armor:3,brute:1},{dog:3,armor:2,brute:1,spitter:2,runner:3},{runner:4,boomer:4,flyer:3,crawler:2},{armor:4,boomer:4,brute:2,runner:2}];
  L.forEach((q,k)=>{const i=12+k,[n,b,sky,gr,road,di,pr,amb,th,bl,boss,amp]=q,key='g'+i,nt=sky[0]<0x181818||(sky[0]>>16)<0x18;
-  REG.push({n,b,dist:Math.round((1480+k*66)/10)*10,seed:200+k*17,amp,mul:Math.round(56*Math.pow(1.17,k+1)),sky,fog:mixc(sky[1],sky[2],.45),fogR:[24,105],gr,gr2:mixc(gr,0,.2),road,dirt:[di,mixc(di,0,.28),mixc(di,0,.55)],sun:[mixc(sky[2],0xffffff,.4),2.7,[-9,13,9]],hemi:[mixc(sky[2],0xffffff,.6),mixc(gr,0,.35),nt?1.85:1.7],mt:[mixc(sky[1],0,.35),mixc(sky[1],sky[2],.18)],city:/Neon|Askerî/.test(n[0])?1:0,props:pr.map(p=>p.slice()),hp_:1,amb,wall:key,bl,boss,bhp:Math.round(62000*Math.pow(1.17,k+1)),mix:M[k%6]});
+  REG.push({n,b,dist:Math.round((k<18?1480+k*66:2560+(k-18)*22)/10)*10,seed:200+k*17,amp,mul:Math.round(56*Math.pow(1.17,k+1)),sky,fog:mixc(sky[1],sky[2],.45),fogR:[24,105],gr,gr2:mixc(gr,0,.2),road,dirt:[di,mixc(di,0,.28),mixc(di,0,.55)],sun:[mixc(sky[2],0xffffff,.4),2.7,[-9,13,9]],hemi:[mixc(sky[2],0xffffff,.6),mixc(gr,0,.35),nt?1.85:1.7],mt:[mixc(sky[1],0,.35),mixc(sky[1],sky[2],.18)],city:/Neon|Askerî|Şehir|Hava Üs|Yeni Dünya/.test(n[0])?1:0,props:pr.map(p=>p.slice()),hp_:1,amb,wall:key,bl,boss,bhp:Math.round(62000*Math.pow(1.17,Math.min(k,17)+1)*Math.pow(1.1,Math.max(0,k-17))),mix:k<18?M[k%6]:M2[k%6]});
   TH0[key]=th})}
 const TH0={};
-const FW=i=>6+Math.min(5,Math.floor(i/5)); // bölge -> binasından parçası çıkan silah
+const FW=i=>i<30?6+Math.floor(i/5):12+Math.floor((i-30)/5); // bölge -> binasından parçası çıkan silah
 const REG=[
  {n:['Kızıl Çöl','Red Desert'],b:['Terk Edilmiş Market','Abandoned Market'],dist:460,seed:11,amp:1.0,mul:1,sky:[0x3d5a86,0xe59a5c,0xffdca0],fog:0xe8a870,fogR:[45,150],gr:0xd19a5b,gr2:0xb87b45,road:0x6d5f58,dirt:[0x9c6238,0x7c4a2c,0x57331f],sun:[0xffe0b0,2.9,[-9,14,9]],hemi:[0xffe6c8,0x9a6a44,1.7],mt:[0xc07a4e,0xd99a68],
   props:[['cactus',3,2.2],['rock_large',2,2.6],['rock_small',3,3],['rock_tall',1.4,4],['stump',.7,3],['building_e',.35,4.5],['fence',.6,3]],amb:'dust',wall:'market',boss:'butcher',mix:{walker:4,runner:3}},
@@ -63,21 +95,26 @@ const REG=[
  {n:['Kıyamet Üssü','Doomsday Base'],b:['Son Sığınak','The Last Bunker'],dist:1550,seed:181,amp:2.4,mul:56,sky:[0x0c1018,0x343c50,0xd8604a],fog:0x4a4450,fogR:[24,105],gr:0x565a60,gr2:0x44474e,road:0x36383e,dirt:[0x44444c,0x32323a,0x212128],sun:[0xffc8b0,2.7,[-9,13,9]],hemi:[0xd8dcf0,0x484850,1.75],mt:[0x262a3a,0x3e3f52],city:1,
   props:[['container',2,1.6],['hangar',.5,3.6],['turret',1.6,3],['silo',1.2,2],['satellite_dish',1,3.6],['lamp',2,1.6],['generator_large',1,3]],amb:'ash',wall:'bunker',bl:'satellite_dish',boss:'titan',mix:{walker:1,runner:3,crawler:2,armor:4,boomer:2,spitter:2,flyer:2,brute:3}}
 ];
+const ACT2=/*A2*/[[0.9,1.2],[1.0,0.88],[0.9,0.9],[0.81,0.99],[0.9,0.84],[0.6,1.2],[0.52,1.0],[1.13,0.52],[0.52,0.9],[0.9,0.84],[0.98,0.7],[0.34,1.2],[0.37,1.09],[0.9,0.92],[0.52,1.09],[1.1,0.99],[1.1,0.84],[0.67,1.2],[0.72,1.2],[1.2,0.77],[0.81,1.09],[1.13,0.99],[1.01,0.76],[0.44,1.2],[0.51,1.2],[1.34,0.82],[0.6,1.2],[1.31,1.09],[1.46,0.82],[0.62,1.2]]/*A2*/;
 // bölge gücü: ilk 5 bölge dik, sonrası daha yumuşak artar
 MOREREG();
-REG.forEach((r,i)=>r.p=i<5?i:i<12?4+(i-4)*.5:7.5+(i-11)*.28);
+REG.forEach((r,i)=>r.p=i<5?i:i<12?4+(i-4)*.5:i<30?7.5+(i-11)*.28:12.82+(i-29)*.17);
 // zorluk çarpanları, bot denemeleriyle bölge bölge ayarlandı
 // yd yol hasarı, yf yakıt tüketimi, yz yol zombisi canı · bd bina hasarı, bh düşman canı, bb patron canı, bn kalabalık · be bina parası (yolun gerisinde kalmasın)
 {const YD=[1.08,1.08,1,1,1,1.15,1.3,1.3,1.15,.9,1.25,1.35,1.3,1.3,1.75,1.65,1.2,1,1.45,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
  BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.45,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.2,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
-REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/4,0,1),yd:YD[i],yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i],bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e});
+REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/4,0,1),yd:YD[i]||1.6,yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i]||1.45,bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e});
 // ucuzlayan yükseltmelerin karşılığı: 6. bölgeden sonra düşmanlar biraz daha güçlü
 if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}
+// 2. perde: bot denemeleriyle bölge bölge ayar [yol hasarı, bina]
+if(i>29){const q=ACT2[i-30];r.yd*=q[0];r.bh*=q[1];r.bb*=q[1];r.bd*=Math.sqrt(q[1])}
 // robot, nitro ve evcil gücünün karşılığı
 r.yd*=i?1.42+.38*clamp((i-3)/6,0,1):1.15;r.yz*=1.1;if(i){const e=i>=10;r.bh*=e?1.16:1.06;r.bb*=e?1.2:1.08;r.bd*=e?1.08:1.03}})}
 /* ---------- yenilikler: en yeni en üstte, v = sürüm x10 ---------- */
 const D1=['1 Ocak','January 1'],D31=['31 Aralık','December 31'];
+const D2=['2 Ocak','January 2'];
 const NEWS=[
+ {v:20,d:D2,i:'flag-checkered',t:['2. Perde: Duvarın Ötesi','Act 2: Beyond the Wall'],l:[['30 yeni bölge, toplam 60 oldu. Her birinde yeni patron var','30 new regions for 60 in total, each with a new boss'],['7 yeni araba: ikisi tank!','7 new cars, two of them tanks!'],['Parçayla yapılan 6 yeni silah','6 new weapons built from parts'],['Yeni düşmanlar: raptor, iblis, robot ve bölünen balçık','New enemies: raptor, imp, robot and splitting slime'],['Yolda elektrik kapısı ve gayzer','Electric gates and geysers on the road'],['Araba 30, silah 50, yetenek 40, evcil 30. seviyeye çıkıyor','Level caps: cars 30, weapons 50, skills 40, pets 30'],['Markette yıldız takası: yıldızı hurdaya, paraya ya da parçaya çevir','Star trade in the market: swap stars for scrap, cash or parts']]},
  {v:19,d:D1,i:'gauge',t:['Zırhlı gösterge','Armored dashboard'],l:[['Gaz ve fren gerçek metal pedal oldu','Gas and brake are real metal pedals now'],['Can, yakıt ve nitro ışıklı zırh panelinde','Health, fuel and nitro on a lit armor panel'],['Canın azalınca panel kırmızı yanıp sönüyor','The panel flashes red when health runs low'],['Nitro düğmesi gazın üstüne geçti','The nitro button moved above the gas']]},
  {v:18,d:D1,i:'sparkle',t:['Ana ekran yenilendi','Fresh home screen'],l:[['Ana ekran sadeleşti, düğmeler tek sırada toplandı','Cleaner home screen with all buttons in one row'],['Günlük, haftalık ve başarılar tek "Görevler" düğmesinde','Daily, weekly and awards now share one Missions button'],['Tüm güncellemeleri buradan okuyabilirsin','Read about every update right here']]},
  {v:17,d:D1,i:'paw-print',t:['Evcil dengesi','Pet balance'],l:[['Evciller 10. bölgenin patronunu yenince açılıyor','Pets unlock after the region 10 boss'],['Besleme fiyatı silah yükseltmeleriyle eşitlendi','Feeding now costs about as much as weapon upgrades'],['Seviye sınırı yeni bölge açtıkça artıyor','The level cap rises as you open regions']]},
@@ -96,14 +133,22 @@ const CARD=[
  {m:'firetruck',n:['Kızıl Dev','Red Giant'],s:1.35,pw:13.6,vm:17.4,fuel:16,hp:320,lv:13,c:380000,t:2.2,tr:'tank',i:'fire',d:['Patlamalardan hasar almaz','Immune to explosions']},
  {m:'hatchback_sports',n:['Rüzgâr','Gale'],s:1.3,pw:12.8,vm:20,fuel:11,hp:85,lv:4,c:2800,t:1.3,tr:'rush',i:'rocket-launch',d:['Çok hızlı, her ezişte nitro dolar','Very fast, kills refill nitro']},
  {m:'police_car',n:['Devriye','Patrol'],s:1.35,pw:12,vm:18.4,fuel:13,hp:150,lv:7,c:19000,t:1.6,tr:'duo',i:'crosshair',d:['Hazır taret, çift mermi atar','Built-in turret, double shots']},
- {m:'ambulance',n:['Siren','Siren'],s:1.35,pw:12,vm:16.8,fuel:15,hp:200,lv:8,c:42000,t:1.75,tr:'heal',i:'first-aid-kit',d:['Yolda kendini tamir eder','Repairs itself on the move']}
+ {m:'ambulance',n:['Siren','Siren'],s:1.35,pw:12,vm:16.8,fuel:15,hp:200,lv:8,c:42000,t:1.75,tr:'heal',i:'first-aid-kit',d:['Yolda kendini tamir eder','Repairs itself on the move']},
+ // 2. perde araçları
+ {m:'suv_luxury',n:['Boz Ayı','Grizzly'],s:1.38,pw:14,vm:18.2,fuel:16.5,hp:380,lv:14,c:2.5e7,t:2.5,tr:'guard',i:'shield-chevron',d:['Diken, mayın ve kayadan yarı hasar','Half damage from traps and rocks']},
+ {m:'race_car',n:['Şimşek','Lightning'],s:1.4,pw:15,vm:22.5,fuel:15,hp:300,lv:15,c:5.5e7,t:2.8,tr:'air',i:'wind',d:['Nitrosu uzun, uçuş parası 3 kat','Longer nitro, 3x airtime cash']},
+ {m:'tractor',n:['Biçerdöver','Harvester'],s:1.45,pw:16.5,vm:17.6,fuel:17,hp:520,lv:16,c:1.1e8,t:3.1,tr:'reap',i:'gas-pump',d:['Ezdiği her zombi yakıt verir','Every zombie crushed gives fuel']},
+ {m:'truck_flat',n:['Ejder','Dragon'],s:1.38,pw:16.5,vm:19,fuel:18.5,hp:560,lv:17,c:2.2e8,t:3.4,tr:'flame',i:'fire',d:['Önündeki zombilere alev püskürtür','Breathes fire at zombies ahead']},
+ {m:'race_car_future',n:['Nova','Nova'],s:1.42,pw:17,vm:24,fuel:18,hp:520,lv:18,c:4.2e8,t:3.7,tr:'regen',i:'rocket-launch',d:['Nitrosu kendi kendine dolar','Its nitro refills by itself']},
+ {m:'tank',n:['Demir Yumruk','Iron Fist'],s:1,pw:19,vm:18.6,fuel:20,hp:900,lv:19,c:8e8,t:4,tr:'cannon',i:'crosshair',d:['Topuyla önünü havaya uçurur','Its cannon blows up whatever is ahead']},
+ {m:'tank_heavy',n:['Mahşer','Doomsday'],s:1,pw:20.5,vm:19.6,fuel:22,hp:1050,lv:20,c:1.6e9,t:4.3,tr:'titan',i:'robot',d:['Robotu 2 kat hızlı dolar, 12 sn sürer','Robot charges 2x faster, lasts 12 s']}
 ];
 // yeni araç hazır parçalarla gelir, yeni silah en iyi silahının 3 kademe gerisinden başlar
-const CST=[0,0,2,5,8,1,3,4];
+const CST=[0,0,2,5,8,1,3,4,11,13,15,17,19,21,23];
 const newCar=i=>Object.fromEntries(CUP.map(u=>[u.k,CST[i]]).filter(a=>a[1]));
 const newWpn=()=>Math.max(1,Math.max(...Object.values(S.wpns))-3);
-const CORD=[0,1,5,2,6,7,3,4]; // marketteki sıra
-const UMAX=18,WMAX=30,HMAX=25;
+const CORD=[0,1,5,2,6,7,3,4,8,9,10,11,12,13,14]; // marketteki sıra
+const UMAX=30,WMAX=50,HMAX=40;
 const CUP=[
  {k:'eng',i:'engine',n:['Motor','Engine'],d:['Son hız','Top speed'],c:60},
  {k:'gear',i:'gear-six',n:['Şanzıman','Gearbox'],d:['Hızlanma ve yokuş','Acceleration, hills'],c:55},
@@ -117,7 +162,7 @@ const CUP=[
 // yetişme indirimi: başka araçta ya da silahta zaten çıktığın kademeye kadar yarı fiyat
 const carOld=(u,l)=>Object.values(S.cars).some(c=>(c[CUP[u].k]||0)>l),wpnOld=l=>Object.values(S.wpns).some(x=>x>l);
 const grow=(a,b,k,l)=>Math.pow(a,Math.min(l,k))*Math.pow(b,Math.max(0,l-k));
-const upCost=(car,u,l)=>Math.round(CUP[u].c*.9*grow(1.78,1.69,8,l)*CARD[car].t*(carOld(u,l)?.5:1)/5)*5;
+const upCost=(car,u,l)=>Math.round(CUP[u].c*.9*grow(1.78,1.69,8,Math.min(l,18))*Math.pow(1.46,Math.max(0,l-18))*CARD[car].t*(carOld(u,l)?.5:1)/5)*5;
 /* ---------- silahlar ---------- */
 const WPN=[
  {m:'blaster_b',n:['Tabanca','Pistol'],s:'pistol',dmg:11,rate:3.2,sp:.04,v:30,star:0,lv:1,sc:.95},
@@ -132,17 +177,25 @@ const WPN=[
  {m:'blaster_i',n:['Şimşek Tüfeği','Arc Rifle'],s:'zap',dmg:21,rate:3.8,sp:.03,v:44,arc:3,frag:22,sc:1.15,i:'lightning',d:['Vurduğu yerden 3 düşmana sıçrar','Jumps to 3 more enemies']},
  {m:'blaster_a',n:['Buz Topu','Frost Cannon'],s:'laser',dmg:44,rate:2.3,sp:.02,v:26,ice:1,frag:27,sc:1,i:'snowflake',d:['Çevresini dondurup yavaşlatır','Freezes and slows an area']},
  {m:'blaster_g',n:['Arı Kovanı','Hornet Nest'],s:'rocket',dmg:26,rate:1.5,sp:.55,v:15,n_:4,rng:16,boom:1.5,home:1,frag:32,sc:1.05,i:'rocket-launch',d:['4 güdümlü füze birden','4 homing rockets at once']},
- {m:'blaster_o',n:['Kara Delik','Black Hole'],s:'laser',dmg:46,rate:1,sp:0,v:15,hole:1,frag:40,sc:1.2,i:'circle-notch',d:['Düşmanları içine çekip ezer','Pulls enemies in and crushes them']}
+ {m:'blaster_o',n:['Kara Delik','Black Hole'],s:'laser',dmg:46,rate:1,sp:0,v:15,hole:1,frag:40,sc:1.2,i:'circle-notch',d:['Düşmanları içine çekip ezer','Pulls enemies in and crushes them']},
+ // 2. perde: bina parçalarıyla
+ {m:'blaster_l',n:['Bumerang','Boomerang'],s:'metal2',dmg:36,rate:2.3,sp:.03,v:24,rng:11,pierce:99,boomer:1,frag:44,sc:1.15,i:'arrow-counter-clockwise',d:['Gider, döner, iki kez keser','Flies out and back, cutting twice']},
+ {m:'blaster_k',n:['Asit Tabancası','Acid Gun'],s:'splat3',dmg:34,rate:2.2,sp:.04,v:20,acid:1,frag:48,sc:1.15,i:'drop',d:['Yere yakan asit gölü bırakır','Leaves burning acid pools']},
+ {m:'blaster_n',n:['Yapışkan Bomba','Sticky Bomb'],s:'thunk',dmg:74,rate:1.5,sp:.03,v:22,stick:1,frag:52,sc:1.15,i:'bomb',d:['Yapışır, sonra büyük patlar','Sticks, then blows up big']},
+ {m:'blaster_j',n:['Güneş Işını','Sun Beam'],s:'laser',dmg:11,rate:12,sp:0,v:1,beam:1,frag:56,sc:1.1,i:'sparkle',d:['Durmadan yakan, herkesi delen ışın','Nonstop beam through everyone']},
+ {m:'blaster_r',n:['Yıldız Patlatan','Starburst'],s:'sniper',dmg:52,rate:1.9,sp:.02,v:26,star_:1,frag:60,sc:1.15,i:'star',d:['Vurunca 8 parçaya dağılır','Bursts into 8 shards on hit']},
+ {m:'blaster_f',n:['Meteor Çağıran','Meteor Caller'],s:'rocket',dmg:88,rate:1.25,sp:0,v:1,met:1,frag:66,sc:1.2,i:'meteor',d:['Düşmanın tepesine meteor indirir','Drops meteors on enemies']}
 ];
-const WB=[125,255,500,950,1650,2600,500,900,1500,2200,2900,3800];
-const wpnUp=(w,l)=>{const k=wpnOld(l)?.5:1;return{c:Math.round(WB[w]*.75*grow(1.35,1.3,14,l-1)*k/5)*5,p:Math.max(1,Math.round((2.4+Math.min(w,6)*1.2)*grow(1.15,1.075,12,l-1)*k))}};
+const WB=[125,255,500,950,1650,2600,500,900,1500,2200,2900,3800,4300,4700,5100,5500,5900,6300];
+const wpnUp=(w,l)=>{const k=wpnOld(l)?.5:1;return{c:Math.round(WB[w]*.75*grow(1.35,1.3,14,Math.min(l,30)-1)*Math.pow(1.25,Math.max(0,l-30))*k/5)*5,p:Math.max(1,Math.round((2.4+Math.min(w,6)*1.2)*grow(1.15,1.075,12,Math.min(l,30)-1)*Math.pow(1.045,Math.max(0,l-30))*k))}};
+const armK=l=>Math.pow(.95,Math.min(l,25))*Math.pow(.975,Math.max(0,l-25));
 const HUP=[
  {k:'hp',i:'heart',n:['Can','Health'],d:l=>T(`+${l*15} can`,`+${l*15} health`),c:80},
  {k:'dmg',i:'sword',n:['Güç','Power'],d:l=>T(`+%${l*8} hasar`,`+${l*8}% damage`),c:110},
- {k:'arm',i:'shield',n:['Zırh','Armor'],d:l=>T(`-%${Math.round(100-100*Math.pow(.95,l))} alınan hasar`,`-${Math.round(100-100*Math.pow(.95,l))}% damage taken`),c:95},
+ {k:'arm',i:'shield',n:['Zırh','Armor'],d:l=>T(`-%${Math.round(100-100*armK(l))} alınan hasar`,`-${Math.round(100-100*armK(l))}% damage taken`),c:95},
  {k:'luck',i:'star',n:['Şans','Luck'],d:l=>T(`+%${l*3} kritik, nadir güçler`,`+${l*3}% crit, rarer powers`),c:120}
 ];
-const heroUp=(h,l)=>Math.round(HUP[h].c*grow(1.49,1.42,15,l)/5)*5;
+const heroUp=(h,l)=>Math.round(HUP[h].c*grow(1.49,1.42,15,Math.min(l,25))*Math.pow(1.33,Math.max(0,l-25))/5)*5;
 /* ---------- güçler (her binada sıfırlanır) ---------- */
 const PW=[
  {k:'dmg',i:'sword',r:0,x:5,n:['Ağır Mermi','Heavy Rounds'],d:['+%20 hasar','+20% damage'],f:p=>p.dmg*=1.2},
@@ -184,7 +237,11 @@ const ET={
  armor:{r:'zombie_grunt',h:1.8,hp:82,sp:2.3,dm:22,w:.6,run:'Walk',at:'Attack',goo:0x7bc043,hv:1,$:9},
  dog:{r:'wolf_cartoon',h:1.15,hp:30,sp:6.6,dm:14,w:.65,run:'Run',at:'Headbutt',goo:0xb03a3a,$:7},
  skel:{r:'skeleton',h:1.75,hp:44,sp:3.2,dm:20,w:.45,run:'Idle',at:'Attack',goo:0xe8e0c8,$:7},
- flyer:{r:'ghost_skull',h:1.35,hp:26,sp:3.8,dm:14,w:.5,run:'Fast_Flying',at:'Headbutt',goo:0x8a5ad0,fly:1,$:5}
+ flyer:{r:'ghost_skull',h:1.35,hp:26,sp:3.8,dm:14,w:.5,run:'Fast_Flying',at:'Headbutt',goo:0x8a5ad0,fly:1,$:5},
+ raptor:{r:'raptor',h:1.55,hp:46,sp:6.7,dm:15,w:.75,run:'Run',at:'Attack',goo:0xb03a3a,$:8},
+ imp:{r:'imp',h:1.5,hp:36,sp:4.8,dm:17,w:.5,run:'Fast_Flying',at:'Headbutt',goo:0xff6030,fly:1,$:7},
+ gunner:{r:'robot_gunner',h:1.8,hp:54,sp:2.1,dm:14,w:.6,run:'Walk',at:'Shoot',goo:0x70c8ff,spit:1,gun:1,$:9},
+ slime:{r:'slime_spiky',h:1.35,hp:46,sp:2.8,dm:15,w:.75,run:'Walk',at:'Bite_Front',goo:0x70e060,split:1,$:7}
 };
 const BOSS={
  butcher:{r:'orc_brute',h:3.9,hp:1250,n:['Kasap','The Butcher'],tint:0xffd8d0,goo:0x7bc043,mv:['charge','slam','barrels']},
@@ -216,6 +273,36 @@ const BOSS={
  kraken:{r:'demon_blue',h:4.8,n:['Fırtına Devi','Storm Giant'],tint:0x90c0ff,goo:0x60a0ff,mv:['slam','spray','leap','summon']},
  cosmos:{r:'alien_big',h:4.9,n:['Kozmik İmparator','Cosmic Emperor'],tint:0x90d0ff,goo:0x50c8ff,mv:['spray','leap','barrels','summon','charge']},
  bone:{r:'skeleton',h:5,n:['Kemik Lord','Bone Lord'],tint:0xffa080,goo:0xff6030,mv:['charge','summon','spray','slam','leap']},
- final:{r:'demon',h:5,n:['Zombi İmparatoru','Zombie Emperor'],tint:0xffd060,goo:0xffc62e,mv:['leap','spray','charge','barrels','summon','slam']}
+ final:{r:'demon',h:5,n:['Zombi İmparatoru','Zombie Emperor'],tint:0xffd060,goo:0xffc62e,mv:['leap','spray','charge','barrels','summon','slam']},
+ gatekeeper:{r:'orc_brute',h:4.8,n:['Kapı Bekçisi','The Gatekeeper'],tint:0xb0c0a0,goo:0x90b060,mv:['charge','slam','summon','barrels']},
+ rex:{r:'trex',h:4.8,n:['Zombi Rex','Zombie Rex'],goo:0xb03a3a,mv:['charge','leap','charge','summon']},
+ mecha:{r:'robot_large',h:4.5,n:['Mega Robot','Mega Robot'],goo:0x70c8ff,mv:['spray','barrels','charge','spray']},
+ vine:{r:'mushroom_king',h:4.8,n:['Sarmaşık Ana','Mother Vine'],tint:0x80e070,goo:0x60d050,mv:['summon','spray','slam','leap']},
+ walrus:{r:'yeti',h:4.9,n:['Kaptan Buz','Captain Ice'],tint:0x90b8ff,goo:0x90d8ff,mv:['barrels','slam','charge','spray']},
+ chef:{r:'orc_brute',h:4.9,n:['Dev Aşçı','Giant Chef'],tint:0xffe8e0,goo:0xe04830,mv:['barrels','charge','barrels','slam']},
+ dragon:{r:'dragon',h:4.6,n:['Kızıl Ejder','Crimson Dragon'],goo:0xff6030,mv:['spray','charge','leap','spray','summon']},
+ squid:{r:'slime_horned',h:4.2,n:['Derin Dehşet','Deep Dread'],tint:0x60d0e0,goo:0x40c0d0,mv:['leap','spray','leap','summon']},
+ lunar:{r:'demon',h:4.9,n:['Ay Şeytanı','Moon Demon'],tint:0xff9090,goo:0xff4050,mv:['leap','spray','charge','slam']},
+ anchor:{r:'zombie_grunt',h:4.9,n:['Çapa Reis','Captain Anchor'],tint:0xe0b080,goo:0x70b0c8,mv:['charge','barrels','slam','summon']},
+ queen:{r:'alien_big',h:4.8,n:['Gül Kraliçe','Rose Queen'],tint:0xffa0c0,goo:0xff80b0,mv:['spray','summon','spray','leap']},
+ volt:{r:'mech_heavy',h:4.4,n:['Volt Makinesi','Volt Machine'],tint:0xfff080,goo:0xfff060,mv:['spray','leap','barrels','charge']},
+ bee:{r:'armored_bee',h:4.2,n:['Kraliçe Arı','Queen Bee'],goo:0xffc030,mv:['summon','charge','spray','leap']},
+ gladiator:{r:'ninja_brute',h:4.8,n:['Gladyatör','The Gladiator'],tint:0xffc080,goo:0xe08040,mv:['charge','leap','slam','charge']},
+ crabking:{r:'crab',h:3.9,n:['Yengeç Kral','Crab King'],goo:0xff8060,mv:['slam','charge','leap','spray']},
+ witch:{r:'ghost_skull',h:4.8,n:['Kara Cadı','Dark Witch'],tint:0xc090ff,goo:0xa060ff,mv:['summon','spray','summon','leap']},
+ pilot:{r:'mech',h:4.3,n:['Kaptan Pilot','Ace Pilot'],tint:0x90b8e0,goo:0xffb040,mv:['spray','spray','barrels','charge']},
+ midas:{r:'skeleton',h:5,n:['Altın Kral','King Midas'],tint:0xffd040,goo:0xffd040,mv:['summon','charge','spray','slam']},
+ magma:{r:'dragon',h:4.9,n:['Magma Ejderi','Magma Wyrm'],tint:0xff9050,goo:0xff7020,mv:['spray','leap','slam','spray']},
+ chronos:{r:'demon_blue',h:5,n:['Zaman Efendisi','Time Lord'],tint:0xd0a0ff,goo:0x90f0ff,mv:['leap','leap','spray','summon']},
+ brood:{r:'slime_horned',h:4.5,n:['Kovan Anası','Brood Mother'],tint:0xd080ff,goo:0xd060ff,mv:['summon','leap','summon','spray']},
+ warlord:{r:'mech',h:4.5,n:['Savaş Ağası','Warlord'],tint:0xc0b070,goo:0xff8830,mv:['barrels','spray','slam','charge','barrels']},
+ aurora:{r:'yeti',h:5.1,n:['Aurora Devi','Aurora Giant'],tint:0x90ffd0,goo:0x70ffc0,mv:['slam','leap','spray','charge']},
+ shadow:{r:'ninja_brute',h:4.9,n:['Gölge Lord','Shadow Lord'],tint:0x706088,goo:0xff4070,mv:['leap','charge','summon','leap','spray']},
+ coral:{r:'crab',h:4.2,n:['Mercan Canavarı','Coral Beast'],tint:0xffa0b0,goo:0x50e0e0,mv:['charge','slam','summon','spray']},
+ martian:{r:'alien_big',h:5.1,n:['Marslı Komutan','Martian Commander'],tint:0xffb070,goo:0x60d0ff,mv:['spray','barrels','leap','summon']},
+ prism:{r:'robot_large',h:4.9,n:['Prizma Golem','Prism Golem'],tint:0xd0a0ff,goo:0xff90f0,mv:['spray','slam','spray','charge']},
+ triceratank:{r:'triceratops',h:4.6,n:['Kemik Trike','Bone Trike'],tint:0xfff0d0,goo:0xff6048,mv:['charge','charge','slam','summon']},
+ nest:{r:'trex',h:5.2,n:['Yuva Canavarı','Nest Monster'],tint:0xa0ff70,goo:0x90ff40,mv:['summon','charge','leap','spray','slam']},
+ emperor:{r:'dragon',h:5.3,n:['Kıyamet Ejderi','Doom Dragon'],tint:0xffd060,goo:0xffd040,mv:['spray','charge','summon','leap','barrels','slam']}
 };
 const icon=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 256 256" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`;

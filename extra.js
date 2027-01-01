@@ -101,7 +101,7 @@ const PET=[
  {k:'yeti',r:'yeti',h:1.1,q:1,n:['Minik Yeti','Baby Yeti'],d:['Zombileri dondurur','Freezes groups of zombies']},
  {k:'alien',r:'alien_big',h:1.1,q:1,n:['Uzaylı Yavru','Alien Pup'],d:['Şimşeği 3 zombiye sıçrar','Lightning jumps to 3 zombies']},
  {k:'demon',r:'demon',h:1.1,q:2,n:['Ateş Yavrusu','Fire Imp'],d:['Patlayan ateş topu atar','Throws exploding fireballs']}];
-const PMAX=20,PW8=[23,23,23,12,12,7];
+const PMAX=30,PW8=[23,23,23,12,12,7];
 // evciller 10. bölgenin patronu yenilince açılır; seviye sınırı açılan bölgeyle birlikte artar
 const PREG=10,petOk=()=>S.open>=PREG,petCap=()=>clamp(S.open-PREG+3,1,PMAX);
 const petL=()=>petOk()&&S.pet!==null&&S.pets[S.pet]?S.pets[S.pet].l:0;

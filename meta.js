@@ -38,22 +38,22 @@ const CHR=[[2,4,6],[6,13,21]];
 const chestR=(w,i)=>w?{c:[250,500,900][i],p:[6,10,18][i]}:{c:[60,110,180][i],p:[2,3,6][i]};
 const gotS=L=>L.m.reduce((a,m)=>a+(m.c?m.s:0),0);
 const ACH=[
- {k:'kill',i:'car-profile',n:['Yol canavarı','Road beast'],t:[50,250,1000,3000,10000]},
- {k:'dist',i:'steering-wheel',n:['Uzun yol','Long haul'],t:[500,3000,10000,30000,100000]},
+ {k:'kill',i:'car-profile',n:['Yol canavarı','Road beast'],t:[50,250,1000,3000,10000,30000]},
+ {k:'dist',i:'steering-wheel',n:['Uzun yol','Long haul'],t:[500,3000,10000,30000,100000,300000]},
  {k:'flip',i:'arrow-counter-clockwise',n:['Taklacı','Flipper'],t:[1,10,50,200]},
  {k:'combo',i:'fire',n:['Kombo ustası','Combo master'],t:[15,40,80,150]},
  {k:'barrel',i:'bomb',n:['Patlayıcı uzmanı','Demolition'],t:[5,50,200,800]},
  {k:'coin',i:'coins',n:['Altın avcısı','Coin hunter'],t:[50,500,2000,8000]},
  {k:'upg',i:'wrench',n:['Usta tamirci','Mechanic'],t:[3,20,60,150]},
- {k:'rkill',i:'crosshair',n:['Nişancı','Sharpshooter'],t:[20,150,600,2500]},
- {k:'room',i:'buildings',n:['Temizlikçi','Cleaner'],t:[5,30,100,300]},
+ {k:'rkill',i:'crosshair',n:['Nişancı','Sharpshooter'],t:[20,150,600,2500,8000]},
+ {k:'room',i:'buildings',n:['Temizlikçi','Cleaner'],t:[5,30,100,300,800]},
  {k:'boss',i:'skull',n:['Dev avcısı','Boss slayer'],t:[1,5,15,40,100]},
- {k:'frag',i:'puzzle-piece',n:['Parça avcısı','Part hunter'],t:[5,30,80,200]},
- {k:'_reg',i:'flag-checkered',n:['Gezgin','Explorer'],t:[1,5,10,20,30],x:['Ulaşılan bölge','Regions reached']},
- {k:'_car',i:'car-profile',n:['Koleksiyoncu','Collector'],t:[2,4,6,8],x:['Sahip olunan araç','Cars owned']},
- {k:'_wpn',i:'sword',n:['Silah ustası','Arms dealer'],t:[2,4,6,9,12],x:['Sahip olunan silah','Weapons owned']}
+ {k:'frag',i:'puzzle-piece',n:['Parça avcısı','Part hunter'],t:[5,30,80,200,500]},
+ {k:'_reg',i:'flag-checkered',n:['Gezgin','Explorer'],t:[1,5,10,20,30,45,60],x:['Ulaşılan bölge','Regions reached']},
+ {k:'_car',i:'car-profile',n:['Koleksiyoncu','Collector'],t:[2,4,6,8,11,15],x:['Sahip olunan araç','Cars owned']},
+ {k:'_wpn',i:'sword',n:['Silah ustası','Arms dealer'],t:[2,4,6,9,12,15,18],x:['Sahip olunan silah','Weapons owned']}
 ];
-const AST=[1,2,3,5,8];
+const AST=[1,2,3,5,8,12,15];
 const aVal=k=>k=='_reg'?S.arrived.reduce((a,b)=>a+b,0):k=='_car'?Object.keys(S.cars).length:k=='_wpn'?Object.keys(S.wpns).length:S.st[k]||0;
 const aText=(a,n)=>a.x?T(...a.x):mText(a.k,n);
 const GIFT=[['c',80],['s',1],['p',5],['s',2],['c',220],['p',12],['s',5]];
