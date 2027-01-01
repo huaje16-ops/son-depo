@@ -74,7 +74,7 @@ REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/
 // ucuzlayan yükseltmelerin karşılığı: 6. bölgeden sonra düşmanlar biraz daha güçlü
 if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}
 // robot, nitro ve evcil gücünün karşılığı
-r.yd*=i?1.5+.35*clamp((i-3)/6,0,1):1.15;r.yz*=1.1;if(i){r.bh*=1.2;r.bb*=1.25;r.bd*=1.1}})}
+r.yd*=i?1.42+.38*clamp((i-3)/6,0,1):1.15;r.yz*=1.1;if(i){const e=i>=10;r.bh*=e?1.16:1.06;r.bb*=e?1.2:1.08;r.bd*=e?1.08:1.03}})}
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},
