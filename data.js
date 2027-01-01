@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- dil ve kayıt ---------- */
 const SAVE_KEY='son-depo-1';
-const S={lang:null,cash:0,parts:0,reg:0,open:0,arrived:[0],best:[0],won:[0],car:0,cars:{0:{}},wpn:0,wpns:{0:1},hero:{hp:0,dmg:0,arm:0,luck:0},snd:1,mus:1,runs:0,kills:0,combo:0,tut:{},star:0,xp:0,lv:1,st:{},rb:[0],day:null,week:null,ach:{},gift:{d:'',n:0},frag:{},pets:{},pet:null,eggs:1};
+const S={lang:null,cash:0,parts:0,reg:0,open:0,arrived:[0],best:[0],won:[0],car:0,cars:{0:{}},wpn:0,wpns:{0:1},hero:{hp:0,dmg:0,arm:0,luck:0},snd:1,mus:1,runs:0,kills:0,combo:0,tut:{},star:0,xp:0,lv:1,st:{},rb:[0],day:null,week:null,ach:{},gift:{d:'',n:0},frag:{},pets:{},pet:null,eggs:1,seen:0};
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function load(d){try{const j=d||JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(j)Object.assign(S,j)}catch(e){}}
 const T=(a,b)=>S.lang==='en'?b:a;
@@ -75,6 +75,17 @@ REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/
 if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}
 // robot, nitro ve evcil gücünün karşılığı
 r.yd*=i?1.42+.38*clamp((i-3)/6,0,1):1.15;r.yz*=1.1;if(i){const e=i>=10;r.bh*=e?1.16:1.06;r.bb*=e?1.2:1.08;r.bd*=e?1.08:1.03}})}
+/* ---------- yenilikler: en yeni en üstte, v = sürüm x10 ---------- */
+const D1=['1 Ocak','January 1'],D31=['31 Aralık','December 31'];
+const NEWS=[
+ {v:18,d:D1,i:'sparkle',t:['Ana ekran yenilendi','Fresh home screen'],l:[['Ana ekran sadeleşti, düğmeler tek sırada toplandı','Cleaner home screen with all buttons in one row'],['Günlük, haftalık ve başarılar tek "Görevler" düğmesinde','Daily, weekly and awards now share one Missions button'],['Tüm güncellemeleri buradan okuyabilirsin','Read about every update right here']]},
+ {v:17,d:D1,i:'paw-print',t:['Evcil dengesi','Pet balance'],l:[['Evciller 10. bölgenin patronunu yenince açılıyor','Pets unlock after the region 10 boss'],['Besleme fiyatı silah yükseltmeleriyle eşitlendi','Feeding now costs about as much as weapon upgrades'],['Seviye sınırı yeni bölge açtıkça artıyor','The level cap rises as you open regions']]},
+ {v:16,d:D1,i:'robot',t:['Robot, yol ayrımı ve evciller','Robot, forks and pets'],l:[['Araban 8 saniyeliğine dev robota dönüşüyor','Your car turns into a giant robot for 8 seconds'],['Yol ayrımında üst ya da alt yolu sen seçiyorsun','Pick the high road or the low road'],['5 rastgele olay: kum fırtınası, gece baskını, meteor, düşük yerçekimi, altın yağmuru','5 random events: sandstorm, night raid, meteors, low gravity, gold rain'],['Yumurtadan çıkan 6 zombi evcil','6 zombie pets that hatch from eggs']]},
+ {v:15,d:D1,i:'rocket-launch',t:['Nitro ve ucuz fiyatlar','Nitro and lower prices'],l:[['Yolda toplanan nitro tüpleri','Nitro bottles to grab on the road'],['Market ve yükseltmeler ucuzladı','Cheaper market and upgrades'],['Yeni sürüm kendiliğinden geliyor','New versions install themselves']]},
+ {v:14,d:D31,i:'coins',t:['Ekonomi düzeldi','Economy fix'],l:[['Yüksek kademe yükseltmeler ucuzladı','High level upgrades cost less'],['Yeni araba ve silahta yetişme indirimi: yarı fiyat','Catch-up discount: half price on new cars and weapons']]},
+ {v:13,d:D31,i:'skull',t:['Daha zor bölümler','Tougher regions'],l:[['Zombiler, binalar ve patronlar güçlendi','Stronger zombies, buildings and bosses']]},
+ {v:12,d:D31,i:'device-mobile',t:['Uygulama gibi oyna','Play it like an app'],l:[['Ana ekrana ekleme ve internetsiz oynama','Add to home screen and play offline']]},
+ {v:10,d:['30 Aralık','December 30'],i:'flag-checkered',t:['Son Depo yayında','Last Depot is out'],l:[['30 bölge, 8 araba, 12 silah','30 regions, 8 cars, 12 weapons']]}];
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},
