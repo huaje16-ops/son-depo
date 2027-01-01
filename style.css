@@ -161,3 +161,5 @@ body:has(#dfork.on) #toast.sm{visibility:hidden}
 @media(orientation:landscape){#dspd{bottom:24px}#dhud #brobo{right:114px;bottom:calc(var(--cb) + 92px)}#dev{top:146px}#dcombo{top:66px}#dhud{--nw:234px}}
 @media(orientation:landscape) and (max-height:345px){#bgas{height:118px}#bboost{bottom:calc(var(--cb) + 130px)}}
 @media(orientation:portrait){#pad{width:min(198px,calc(100vw - 198px))}#bjump{width:92px;height:92px}#bdash{right:110px}}
+
+#rboss .bar{position:relative}#rboss .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),#fff calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(50% - 1px),#fff calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px));opacity:.6}
