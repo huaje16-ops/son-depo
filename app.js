@@ -36,5 +36,12 @@ const APP={url:'https://huaje16-ops.github.io/son-depo/',dp:null,ready:0,
 };
 if(APP.own&&!APP.framed&&/^http/.test(location.protocol)){
   if(!APP.ios){const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l)}
-  if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+  if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller,nw=0,at=0;
+    // yeni sürüm inince ana menüde kendiliğinden yenilenir; sürüş ve bina yarıda kesilmez
+    const look=()=>{const t=Date.now();if(t-at<20000||document.hidden)return;at=t;sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})};
+    sw.addEventListener('controllerchange',()=>{if(had)nw=1;had=true});
+    addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(()=>{at=0;look()}).catch(()=>{}));
+    document.addEventListener('visibilitychange',look);addEventListener('online',look);setInterval(look,300000);
+    try{if(sessionStorage.getItem('sd-up')){sessionStorage.removeItem('sd-up');const w=setInterval(()=>{if(window.READY){clearInterval(w);UI.toast(T('Oyun güncellendi!','Game updated!'))}},400)}}catch(e){}
+    setInterval(()=>{if(nw&&window.READY&&Game.m==Menu&&!Game.hold&&!$('#fade').classList.contains('on')){nw=0;save();try{sessionStorage.setItem('sd-up','1')}catch(e){}location.reload()}},700)}}
 APP.init();
