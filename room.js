@@ -248,7 +248,7 @@ const Room={
   give(a){this.pw[a.k]=(this.pw[a.k]||0)+1;a.f(this.p);AU.play('power',.8);FX.ring(this.p.x,this.p.y+1,RAR[a.r][2],6);UI.room(this)},
   open(q){this.clear=1;this.dl.material.color.set(0x50ff70);this.do=1;if(!q)AU.play('door',.8)},
   update(dt){
-    this.t+=dt;const p=this.p;this.player(dt);this.shots(dt);this.holes(dt);this.enemies(dt);this.things(dt);
+    this.t+=dt;const p=this.p;this.player(dt);this.pet(dt);this.shots(dt);this.holes(dt);this.enemies(dt);this.things(dt);
     if(this.bossT>0){this.bossT-=dt;if(this.bossT<=0)this.spawnBoss()}
     if((this.type=='c'||this.type=='e')&&!this.clear&&!this.dead){const al=this.e.filter(e=>e.st!='dead').length;if(al<=(this.wave?1:0)&&this.wave<this.waves.length){this.ct+=dt;if(this.ct>.5){this.ct=0;for(const k of this.waves[this.wave])this.spawn(k);this.wave++;if(this.wave>1)UI.toast(T('Yeni dalga!','New wave!'),1)}}else if(!al&&this.wave>=this.waves.length)this.done()}
     if(this.type=='b'&&this.boss&&this.boss.st=='dead'&&!this.clear&&!this.e.includes(this.boss)){this.boss=null;this.open();UI.toast(T('BİNA TEMİZLENDİ!','BUILDING CLEARED!'));AU.play('win',.8);this.won=1}
@@ -260,5 +260,5 @@ const Room={
     setSun(this.cxx,3,[-6,13,12]);UI.roomHud(this)},
   done(){this.ct+=0;if(this.dn)return;this.dn=1;ev('room');E.stop=0;slowmo(.35,.45);UI.toast(T('TEMİZ!','CLEAR!'));AU.play('win',.45,1.2);setTimeout(()=>{if(Game.m!=this||this.dead)return;this.open();UI.pick(this,this.type=='e')},900)},
   wipe(){this.dn=0;this.do=0;this.boss=null;this.ch=null;if(this.sh){freeActor(this.sh);this.sh=null}for(const e of this.e||[])freeActor(e.A);for(const b of this.eb||[])b.m&&dropTree(b.m);for(const b of this.b||[])b.m&&dropTree(b.m);this.vx=[];dropTree(this.g);this.g=null;this.e=[];PN.clear();PA.clear();FL.length=0;UI.boss&&UI.boss(null)},
-  free(){this.wipe();this.won=0;this.gone=0;for(const s of this.sawM)dropTree(s);this.sawM=[];for(const d of this.drM)dropTree(d.m);this.drM=[];freeActor(this.p.A);scene.remove(this.p.g);this.bd.free();this.cyy=undefined;scene.background=null}
+  free(){this.wipe();if(this.pt){freeActor(this.pt.A);this.pt=null}this.won=0;this.gone=0;for(const s of this.sawM)dropTree(s);this.sawM=[];for(const d of this.drM)dropTree(d.m);this.drM=[];freeActor(this.p.A);scene.remove(this.p.g);this.bd.free();this.cyy=undefined;scene.background=null}
 };

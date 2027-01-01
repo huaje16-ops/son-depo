@@ -15,6 +15,7 @@ const MT={
  crate:[[6,15,28],'{n} kasa yığını kır','Smash {n} crate stacks'],
  coin:[[40,110,220],'Yolda {n} altın topla','Collect {n} coins on the road'],
  fuel:[[1,3,6],'{n} yakıt bidonu al','Pick up {n} fuel cans'],
+ robo:[[1,2,4],'{n} kez robota dönüş','Transform into a robot {n} times'],
  combo:[[18,38,65],'{n}x kombo yap','Reach a {n}x combo',1],
  upg:[[1,3,6],'{n} yükseltme yap','Buy {n} upgrades'],
  rkill:[[25,65,140],'Binada {n} zombi vur','Kill {n} zombies in buildings',0,1],
@@ -58,7 +59,7 @@ const aText=(a,n)=>a.x?T(...a.x):mText(a.k,n);
 const GIFT=[['c',80],['s',1],['p',5],['s',2],['c',220],['p',12],['s',5]];
 const giftReady=()=>S.gift.d!==DAYK();
 const cnt={day:()=>S.day.m.filter(m=>m.p>=m.n&&!m.c).length+CHR[0].filter((n,i)=>gotS(S.day)>=n&&!S.day.ch[i]).length,week:()=>S.week.m.filter(m=>m.p>=m.n&&!m.c).length+CHR[1].filter((n,i)=>gotS(S.week)>=n&&!S.week.ch[i]).length,ach:()=>ACH.filter(a=>{const l=S.ach[a.k]||0;return l<a.t.length&&aVal(a.k)>=a.t[l]}).length};
-function migrate(){S.frag=S.frag||{};for(const k of['arrived','best','won','rb'])while(S[k].length<REG.length)S[k].push(0);S.won.forEach((w,i)=>{if(w)S.open=Math.max(S.open,Math.min(REG.length-1,i+1))});S.st=S.st||{};S.ach=S.ach||{};if(!S.st.kill&&S.kills)S.st.kill=S.kills;if(!S.st.boss){const w=S.won.filter(Boolean).length;if(w){S.st.boss=w;S.st.room=w*6}}if(!S.st.dist){const d=S.best.reduce((a,b)=>a+b,0);if(d)S.st.dist=Math.round(d)}if(!S.st.combo&&S.combo)S.st.combo=S.combo;S.won.forEach((w,i)=>{if(w)S.rb[i]=10});if(!S.cars[S.car])S.car=0;rollover();save()}
+function migrate(){S.frag=S.frag||{};S.pets=S.pets||{};if(S.pet===undefined)S.pet=null;S.eggs=S.eggs||0;for(const k of['arrived','best','won','rb'])while(S[k].length<REG.length)S[k].push(0);S.won.forEach((w,i)=>{if(w)S.open=Math.max(S.open,Math.min(REG.length-1,i+1))});S.st=S.st||{};S.ach=S.ach||{};if(!S.st.kill&&S.kills)S.st.kill=S.kills;if(!S.st.boss){const w=S.won.filter(Boolean).length;if(w){S.st.boss=w;S.st.room=w*6}}if(!S.st.dist){const d=S.best.reduce((a,b)=>a+b,0);if(d)S.st.dist=Math.round(d)}if(!S.st.combo&&S.combo)S.st.combo=S.combo;S.won.forEach((w,i)=>{if(w)S.rb[i]=10});if(!S.cars[S.car])S.car=0;rollover();save()}
 
 // biten her görevi, başarıyı ve sandığı tek seferde toplar
 function claimAll(){let st=0,c=0,p=0;for(const[L,w]of[[S.day,0],[S.week,1]]){for(const m of L.m)if(!m.c&&m.p>=m.n){m.c=1;st+=m.s;p+=m.s}CHR[w].forEach((n,i)=>{if(!L.ch[i]&&gotS(L)>=n){L.ch[i]=1;const R=chestR(w,i);c+=Math.round(R.c*REG[S.open].mul);p+=R.p}})}
@@ -79,6 +80,7 @@ function makeThumbs(){
   const shot=(k,g,ry,rx=.2)=>{const m=new THREE.Mesh(g,LAM);m.rotation.set(0,ry,0);s.add(m);m.updateMatrixWorld();const b=new THREE.Box3().setFromObject(m),o=b.getCenter(new V3()),z=b.getSize(new V3());const h=Math.max(z.y*.56+z.z*.12,z.x*.53/(W/H));c.left=-h*W/H;c.right=h*W/H;c.top=h;c.bottom=-h;c.updateProjectionMatrix();c.position.copy(o).add(new V3(0,Math.sin(rx)*20,Math.cos(rx)*20));c.lookAt(o);r.render(s,c);TB[k]=r.domElement.toDataURL('image/png');s.remove(m)};
   CARD.forEach((d,i)=>shot('car'+i,GEO[d.m],1.05));WPN.forEach((w,i)=>shot('wpn'+i,GEO[w.m],-Math.PI/2+.25,.1));
   for(const k of['eng','gear','nit','wt','arm','fuel'])shot(k,partGeo(k),k=='wt'||k=='arm'?-.35:-.5);
-  shot('tire',CARS.truck.wheels[0].geo,1.15);shot('gun',GEO.blaster_d,-Math.PI/2+.25,.1);shot('chest',GEO.chest,-.5);shot('crate',GEO.crate,-.5);
+  shot('tire',CARS.truck.wheels[0].geo,1.15);shot('gun',GEO.blaster_d,-Math.PI/2+.25,.1);shot('chest',GEO.chest,-.5);{const K=new Kit(),sp=new THREE.SphereGeometry(1,18,14),E1=(x,y,z,a,b,d,k)=>K.add(sp,new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion(),new V3(a,b,d)),k);E1(0,0,0,.78,1,.78,0x9ad86a);E1(0,.16,0,.66,.95,.66,0x9ad86a);for(const[x,y,z,q]of[[.4,.45,.55,.2],[-.45,.1,.6,.24],[.1,-.5,.62,.19],[.62,-.15,.4,.15],[-.2,.75,.5,.14]])E1(x,y,z,q,q*1.1,q*.6,0x7a3fb8);shot('egg',K.geo(),.1,.1)}
+  PET.forEach((P,i)=>{const A=new Actor(P.r,1,P.tint);A.play(P.fly?'Flying_Idle':'Idle');A.mx.update(.2);A.root.rotation.y=.55;s.add(A.root);A.root.updateMatrixWorld(true);const h=.62;c.left=-h*W/H;c.right=h*W/H;c.top=h;c.bottom=-h;c.updateProjectionMatrix();c.position.set(0,.5+4,20);c.lookAt(0,.5,0);r.render(s,c);TB['pet'+i]=r.domElement.toDataURL('image/png');s.remove(A.root)});shot('crate',GEO.crate,-.5);
   r.dispose();r.forceContextLoss&&r.forceContextLoss()}
 const img=(k,c='')=>TB[k]?`<img class="${c}" src="${TB[k]}" alt="" draggable="false">`:'';

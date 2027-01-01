@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- dil ve kayıt ---------- */
 const SAVE_KEY='son-depo-1';
-const S={lang:null,cash:0,parts:0,reg:0,open:0,arrived:[0],best:[0],won:[0],car:0,cars:{0:{}},wpn:0,wpns:{0:1},hero:{hp:0,dmg:0,arm:0,luck:0},snd:1,mus:1,runs:0,kills:0,combo:0,tut:{},star:0,xp:0,lv:1,st:{},rb:[0],day:null,week:null,ach:{},gift:{d:'',n:0},frag:{}};
+const S={lang:null,cash:0,parts:0,reg:0,open:0,arrived:[0],best:[0],won:[0],car:0,cars:{0:{}},wpn:0,wpns:{0:1},hero:{hp:0,dmg:0,arm:0,luck:0},snd:1,mus:1,runs:0,kills:0,combo:0,tut:{},star:0,xp:0,lv:1,st:{},rb:[0],day:null,week:null,ach:{},gift:{d:'',n:0},frag:{},pets:{},pet:null,eggs:1};
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function load(d){try{const j=d||JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(j)Object.assign(S,j)}catch(e){}}
 const T=(a,b)=>S.lang==='en'?b:a;
@@ -68,11 +68,13 @@ MOREREG();
 REG.forEach((r,i)=>r.p=i<5?i:i<12?4+(i-4)*.5:7.5+(i-11)*.28);
 // zorluk çarpanları, bot denemeleriyle bölge bölge ayarlandı
 // yd yol hasarı, yf yakıt tüketimi, yz yol zombisi canı · bd bina hasarı, bh düşman canı, bb patron canı, bn kalabalık · be bina parası (yolun gerisinde kalmasın)
-{const YD=[1.08,1.08,1,1,1,1.15,1.3,1.3,1.15,.9,1.25,1.35,1.5,1.3,1.75,1.65,1.2,1,1.45,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
- BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.6,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.2,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
+{const YD=[1.08,1.08,1,1,1,1.15,1.3,1.3,1.15,.9,1.25,1.35,1.3,1.3,1.75,1.65,1.2,1,1.45,1.12,1.6,1.4,1.6,1.6,1.6,1.6,1.6,1.5,1.6,1.6],
+ BD=[1.3,1.5,1.55,1.55,1.4,1.6,1.45,1.4,1.4,1.4,1.3,1.2,1.65,1.65,1.22,1.25,1.65,1.55,1.5,1.5,1.2,1,1.6,1.3,1.4,1.4,1.4,1.5,1.4,1.5],EZ={11:1.2,14:1.2,15:1.2,21:1,23:1.2};
 REG.forEach((r,i)=>{const e=clamp(i/5,0,1);Object.assign(r,{be:1+.8*clamp((i-3)/4,0,1),yd:YD[i],yf:i<5?1.02:1.12,yz:1.05+.2*e,bd:BD[i],bh:EZ[i]||1.2+.15*e,bb:1.4+.3*e,bn:i==21?1.05:1.12+.1*e});
 // ucuzlayan yükseltmelerin karşılığı: 6. bölgeden sonra düşmanlar biraz daha güçlü
-if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}})}
+if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz*=1.15;r.bh*=b+.08;r.bb*=1.3;r.bd*=b}
+// robot, nitro ve evcil gücünün karşılığı
+r.yd*=i?1.5+.35*clamp((i-3)/6,0,1):1.15;r.yz*=1.1;if(i){r.bh*=1.2;r.bb*=1.25;r.bd*=1.1}})}
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},
