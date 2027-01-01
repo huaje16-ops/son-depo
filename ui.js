@@ -8,10 +8,10 @@ const UI={
   hit(f){const v=$('#vig');v.style.opacity=clamp(.25+f*2,0,.9);clearTimeout(this.vt);this.vt=setTimeout(()=>v.style.opacity=0,90)},
   fade(cb){const f=$('#fade');f.classList.add('on');setTimeout(()=>{cb();setTimeout(()=>f.classList.remove('on'),90)},260)},
   /* sürüş */
-  drive(d){this.hud('drive');const st=d.car.st;$('#bboost').style.display=st.nit?'':'none';$('#dbest').style.left=clamp(S.best[d.ri]/d.rg.dist*100,0,100)+'%';$('#dbest').style.display=S.best[d.ri]>5?'':'none';
-    H('#dflag',icon('flag-checkered'));H('#bup',icon('arrow-fat-up')+'<b>'+T('Burun','Nose')+'</b>');H('#bdn',icon('arrow-fat-down')+'<b>'+T('Burun','Nose')+'</b>');H('#bgas','<b>'+T('GAZ','GAS')+'</b>');H('#bbrake','<b>'+T('FREN','BRAKE')+'</b>');H('#bboost',icon('rocket-launch')+'<b>NİTRO</b>');
+  drive(d){this.hud('drive');const st=d.car.st;$('#dbest').style.left=clamp(S.best[d.ri]/d.rg.dist*100,0,100)+'%';$('#dbest').style.display=S.best[d.ri]>5?'':'none';
+    H('#dflag',icon('flag-checkered'));H('#bup',icon('arrow-fat-up')+'<b>'+T('Burun','Nose')+'</b>');H('#bdn',icon('arrow-fat-down')+'<b>'+T('Burun','Nose')+'</b>');H('#bgas','<b>'+T('GAZ','GAS')+'</b>');H('#bbrake','<b>'+T('FREN','BRAKE')+'</b>');H('#bboost',icon('rocket-launch')+'<b>'+T('NİTRO','NITRO')+'</b>');
     if(!S.tut.d){S.tut.d=1;setTimeout(()=>this.toast(T('GAZ\'a bas, zombileri ez!','Hold GAS, smash zombies!')),500)}},
-  driveHud(d){const c=d.car,w=(id,v)=>$(id).style.transform=`scaleX(${clamp(v,0,1).toFixed(3)})`;w('#dhp',c.hp/c.mhp);w('#dfu',c.fuel/c.mf);w('#dni',c.mn?c.nit/c.mn:0);$('#dpos').style.left=clamp(c.x/d.rg.dist*100,0,100)+'%';
+  driveHud(d){const c=d.car,w=(id,v)=>$(id).style.transform=`scaleX(${clamp(v,0,1).toFixed(3)})`;w('#dhp',c.hp/c.mhp);w('#dfu',c.fuel/c.mf);w('#dni',c.nit/c.mn);$('#bboost').classList.toggle('emp',c.nit<=0);$('#dpos').style.left=clamp(c.x/d.rg.dist*100,0,100)+'%';
     const t=Object.values(d.cash).reduce((a,b)=>a+b,0);H('#dcash','$'+N(t));H('#dspd',`${Math.round(Math.abs(c.vx)*5.2)}<i>${T('km/sa','km/h')}</i>`);H('#ddist',Math.round(Math.max(0,d.rg.dist-c.x))+' m');
     H('#dcombo',d.combo>2?`<b>${d.combo}x</b>`:'');$('#dfu').parentNode.classList.toggle('low',c.fuel<c.mf*.22)},
   /* bina */

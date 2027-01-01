@@ -76,13 +76,13 @@ if(i>4){const y=i==10||i==17?1.1:1.25,b=i==6||i==26||i==11?1.08:1.2;r.yd*=y;r.yz
 /* ---------- araçlar ---------- */
 const CARD=[
  {m:'sedan',n:['Emektar','Old Faithful'],s:1.35,pw:9.6,vm:15.5,fuel:10.5,hp:80,lv:1,c:0,t:1,tr:'eco',i:'gas-pump',d:['Az yakar: depo %15 geç biter','Fuel lasts 15% longer']},
- {m:'truck',n:['Kamyonet','Pickup'],s:1.35,pw:10.8,vm:15.8,fuel:12,hp:115,lv:2,c:900,t:1.15,tr:'loot',i:'coins',d:['Kasası dolar: +%30 para','+30% cash on the road']},
- {m:'van',n:['Demir Minibüs','Iron Van'],s:1.4,pw:11,vm:16,fuel:13,hp:190,lv:5,c:9000,t:1.45,tr:'shock',i:'lightning',d:['Elektrikli: yapışan zombiyi çarpar','Shocks zombies that grab on']},
- {m:'garbage_truck',n:['Öğütücü','The Grinder'],s:1.35,pw:12.6,vm:16.4,fuel:14,hp:260,lv:10,c:160000,t:1.9,tr:'grind',i:'gear',d:['Ezdikçe tamir olur, az yavaşlar','Repairs as it crushes, barely slows']},
- {m:'firetruck',n:['Kızıl Dev','Red Giant'],s:1.35,pw:13.6,vm:17.4,fuel:16,hp:320,lv:13,c:550000,t:2.2,tr:'tank',i:'fire',d:['Patlamalardan hasar almaz','Immune to explosions']},
- {m:'hatchback_sports',n:['Rüzgâr','Gale'],s:1.3,pw:12.8,vm:20,fuel:11,hp:85,lv:4,c:3800,t:1.3,tr:'rush',i:'rocket-launch',d:['Çok hızlı, her ezişte nitro dolar','Very fast, kills refill nitro']},
- {m:'police_car',n:['Devriye','Patrol'],s:1.35,pw:12,vm:18.4,fuel:13,hp:150,lv:7,c:26000,t:1.6,tr:'duo',i:'crosshair',d:['Hazır taret, çift mermi atar','Built-in turret, double shots']},
- {m:'ambulance',n:['Siren','Siren'],s:1.35,pw:12,vm:16.8,fuel:15,hp:200,lv:8,c:60000,t:1.75,tr:'heal',i:'first-aid-kit',d:['Yolda kendini tamir eder','Repairs itself on the move']}
+ {m:'truck',n:['Kamyonet','Pickup'],s:1.35,pw:10.8,vm:15.8,fuel:12,hp:115,lv:2,c:700,t:1.15,tr:'loot',i:'coins',d:['Kasası dolar: +%30 para','+30% cash on the road']},
+ {m:'van',n:['Demir Minibüs','Iron Van'],s:1.4,pw:11,vm:16,fuel:13,hp:190,lv:5,c:6500,t:1.45,tr:'shock',i:'lightning',d:['Elektrikli: yapışan zombiyi çarpar','Shocks zombies that grab on']},
+ {m:'garbage_truck',n:['Öğütücü','The Grinder'],s:1.35,pw:12.6,vm:16.4,fuel:14,hp:260,lv:10,c:110000,t:1.9,tr:'grind',i:'gear',d:['Ezdikçe tamir olur, az yavaşlar','Repairs as it crushes, barely slows']},
+ {m:'firetruck',n:['Kızıl Dev','Red Giant'],s:1.35,pw:13.6,vm:17.4,fuel:16,hp:320,lv:13,c:380000,t:2.2,tr:'tank',i:'fire',d:['Patlamalardan hasar almaz','Immune to explosions']},
+ {m:'hatchback_sports',n:['Rüzgâr','Gale'],s:1.3,pw:12.8,vm:20,fuel:11,hp:85,lv:4,c:2800,t:1.3,tr:'rush',i:'rocket-launch',d:['Çok hızlı, her ezişte nitro dolar','Very fast, kills refill nitro']},
+ {m:'police_car',n:['Devriye','Patrol'],s:1.35,pw:12,vm:18.4,fuel:13,hp:150,lv:7,c:19000,t:1.6,tr:'duo',i:'crosshair',d:['Hazır taret, çift mermi atar','Built-in turret, double shots']},
+ {m:'ambulance',n:['Siren','Siren'],s:1.35,pw:12,vm:16.8,fuel:15,hp:200,lv:8,c:42000,t:1.75,tr:'heal',i:'first-aid-kit',d:['Yolda kendini tamir eder','Repairs itself on the move']}
 ];
 // yeni araç hazır parçalarla gelir, yeni silah en iyi silahının 3 kademe gerisinden başlar
 const CST=[0,0,2,5,8,1,3,4];
@@ -103,32 +103,32 @@ const CUP=[
 // yetişme indirimi: başka araçta ya da silahta zaten çıktığın kademeye kadar yarı fiyat
 const carOld=(u,l)=>Object.values(S.cars).some(c=>(c[CUP[u].k]||0)>l),wpnOld=l=>Object.values(S.wpns).some(x=>x>l);
 const grow=(a,b,k,l)=>Math.pow(a,Math.min(l,k))*Math.pow(b,Math.max(0,l-k));
-const upCost=(car,u,l)=>Math.round(CUP[u].c*1.15*grow(1.82,1.71,8,l)*CARD[car].t*(carOld(u,l)?.5:1)/5)*5;
+const upCost=(car,u,l)=>Math.round(CUP[u].c*.9*grow(1.78,1.69,8,l)*CARD[car].t*(carOld(u,l)?.5:1)/5)*5;
 /* ---------- silahlar ---------- */
 const WPN=[
  {m:'blaster_b',n:['Tabanca','Pistol'],s:'pistol',dmg:11,rate:3.2,sp:.04,v:30,star:0,lv:1,sc:.95},
- {m:'blaster_h',n:['Pompalı','Shotgun'],s:'shotgun',dmg:8,rate:1.35,sp:.2,n_:6,v:27,rng:9,kb:7,star:12,lv:2,sc:1},
- {m:'blaster_d',n:['Taramalı','Rifle'],s:'rifle',dmg:8,rate:7.5,sp:.09,v:34,star:25,lv:4,sc:1},
- {m:'blaster_e',n:['Keskin Nişancı','Sniper'],s:'sniper',dmg:62,rate:1.15,sp:0,v:60,pierce:3,star:42,lv:6,sc:.95},
- {m:'blaster_q',n:['Roketatar','Rocket launcher'],s:'rocket',dmg:58,rate:1.25,sp:.01,v:25,boom:2.7,star:62,lv:9,sc:1.15},
- {m:'blaster_p',n:['Plazma','Plasma'],s:'laser',dmg:19,rate:6.5,sp:.05,v:38,pierce:1,plasma:1,star:85,lv:12,sc:1.05},
+ {m:'blaster_h',n:['Pompalı','Shotgun'],s:'shotgun',dmg:8,rate:1.35,sp:.2,n_:6,v:27,rng:9,kb:7,star:9,lv:2,sc:1},
+ {m:'blaster_d',n:['Taramalı','Rifle'],s:'rifle',dmg:8,rate:7.5,sp:.09,v:34,star:19,lv:4,sc:1},
+ {m:'blaster_e',n:['Keskin Nişancı','Sniper'],s:'sniper',dmg:62,rate:1.15,sp:0,v:60,pierce:3,star:32,lv:6,sc:.95},
+ {m:'blaster_q',n:['Roketatar','Rocket launcher'],s:'rocket',dmg:58,rate:1.25,sp:.01,v:25,boom:2.7,star:47,lv:9,sc:1.15},
+ {m:'blaster_p',n:['Plazma','Plasma'],s:'laser',dmg:19,rate:6.5,sp:.05,v:38,pierce:1,plasma:1,star:65,lv:12,sc:1.05},
  // yalnızca binalardan çıkan parçalarla yapılır
- {m:'blaster_c',n:['Testere Atar','Saw Launcher'],s:'metal2',dmg:21,rate:2.1,sp:.03,v:21,pierce:99,bounce:5,frag:16,sc:1.1,i:'gear',d:['Seken testere, herkesi biçer','Bouncing saw that cuts through all']},
- {m:'blaster_m',n:['Alev Makinesi','Flamethrower'],s:'rocket',dmg:6.5,rate:13,sp:.16,v:14,rng:6.5,pierce:9,flame:1,frag:22,sc:1.05,i:'fire',d:['Yakın mesafede herkesi yakar','Burns everything up close']},
- {m:'blaster_i',n:['Şimşek Tüfeği','Arc Rifle'],s:'zap',dmg:21,rate:3.8,sp:.03,v:44,arc:3,frag:28,sc:1.15,i:'lightning',d:['Vurduğu yerden 3 düşmana sıçrar','Jumps to 3 more enemies']},
- {m:'blaster_a',n:['Buz Topu','Frost Cannon'],s:'laser',dmg:44,rate:2.3,sp:.02,v:26,ice:1,frag:34,sc:1,i:'snowflake',d:['Çevresini dondurup yavaşlatır','Freezes and slows an area']},
- {m:'blaster_g',n:['Arı Kovanı','Hornet Nest'],s:'rocket',dmg:26,rate:1.5,sp:.55,v:15,n_:4,rng:16,boom:1.5,home:1,frag:40,sc:1.05,i:'rocket-launch',d:['4 güdümlü füze birden','4 homing rockets at once']},
- {m:'blaster_o',n:['Kara Delik','Black Hole'],s:'laser',dmg:46,rate:1,sp:0,v:15,hole:1,frag:50,sc:1.2,i:'circle-notch',d:['Düşmanları içine çekip ezer','Pulls enemies in and crushes them']}
+ {m:'blaster_c',n:['Testere Atar','Saw Launcher'],s:'metal2',dmg:21,rate:2.1,sp:.03,v:21,pierce:99,bounce:5,frag:14,sc:1.1,i:'gear',d:['Seken testere, herkesi biçer','Bouncing saw that cuts through all']},
+ {m:'blaster_m',n:['Alev Makinesi','Flamethrower'],s:'rocket',dmg:6.5,rate:13,sp:.16,v:14,rng:6.5,pierce:9,flame:1,frag:18,sc:1.05,i:'fire',d:['Yakın mesafede herkesi yakar','Burns everything up close']},
+ {m:'blaster_i',n:['Şimşek Tüfeği','Arc Rifle'],s:'zap',dmg:21,rate:3.8,sp:.03,v:44,arc:3,frag:22,sc:1.15,i:'lightning',d:['Vurduğu yerden 3 düşmana sıçrar','Jumps to 3 more enemies']},
+ {m:'blaster_a',n:['Buz Topu','Frost Cannon'],s:'laser',dmg:44,rate:2.3,sp:.02,v:26,ice:1,frag:27,sc:1,i:'snowflake',d:['Çevresini dondurup yavaşlatır','Freezes and slows an area']},
+ {m:'blaster_g',n:['Arı Kovanı','Hornet Nest'],s:'rocket',dmg:26,rate:1.5,sp:.55,v:15,n_:4,rng:16,boom:1.5,home:1,frag:32,sc:1.05,i:'rocket-launch',d:['4 güdümlü füze birden','4 homing rockets at once']},
+ {m:'blaster_o',n:['Kara Delik','Black Hole'],s:'laser',dmg:46,rate:1,sp:0,v:15,hole:1,frag:40,sc:1.2,i:'circle-notch',d:['Düşmanları içine çekip ezer','Pulls enemies in and crushes them']}
 ];
 const WB=[125,255,500,950,1650,2600,500,900,1500,2200,2900,3800];
-const wpnUp=(w,l)=>{const k=wpnOld(l)?.5:1;return{c:Math.round(WB[w]*grow(1.36,1.31,14,l-1)*k/5)*5,p:Math.max(1,Math.round((3+Math.min(w,6)*1.5)*grow(1.155,1.08,12,l-1)*k))}};
+const wpnUp=(w,l)=>{const k=wpnOld(l)?.5:1;return{c:Math.round(WB[w]*.75*grow(1.35,1.3,14,l-1)*k/5)*5,p:Math.max(1,Math.round((2.4+Math.min(w,6)*1.2)*grow(1.15,1.075,12,l-1)*k))}};
 const HUP=[
  {k:'hp',i:'heart',n:['Can','Health'],d:l=>T(`+${l*15} can`,`+${l*15} health`),c:80},
  {k:'dmg',i:'sword',n:['Güç','Power'],d:l=>T(`+%${l*8} hasar`,`+${l*8}% damage`),c:110},
  {k:'arm',i:'shield',n:['Zırh','Armor'],d:l=>T(`-%${Math.round(100-100*Math.pow(.95,l))} alınan hasar`,`-${Math.round(100-100*Math.pow(.95,l))}% damage taken`),c:95},
  {k:'luck',i:'star',n:['Şans','Luck'],d:l=>T(`+%${l*3} kritik, nadir güçler`,`+${l*3}% crit, rarer powers`),c:120}
 ];
-const heroUp=(h,l)=>Math.round(HUP[h].c*1.2*grow(1.5,1.43,15,l)/5)*5;
+const heroUp=(h,l)=>Math.round(HUP[h].c*grow(1.49,1.42,15,l)/5)*5;
 /* ---------- güçler (her binada sıfırlanır) ---------- */
 const PW=[
  {k:'dmg',i:'sword',r:0,x:5,n:['Ağır Mermi','Heavy Rounds'],d:['+%20 hasar','+20% damage'],f:p=>p.dmg*=1.2},
