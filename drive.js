@@ -88,15 +88,15 @@ function buildCar(ci){
 }
 /* ---------- sürüş modu ---------- */
 const Drive={
-  start(ri){
-    this.ri=ri;const rg=this.rg=REG[ri];this.rp=rg.p;this.done=0;clearIn();
-    setMood(rg);this.hi=hemi.intensity;this.bd=new Backdrop(rg);this.T=new Terrain(rg);this.T.prime(0);
+  start(a){const ch=this.ch=typeof a=='object'?{...a}:null,ri=ch?ch.ri:a;
+    this.ri=ri;const rg=this.rg=ch?{...REG[ri],dist:3600,amp:REG[ri].amp*.5}:REG[ri];this.rp=rg.p;this.done=0;clearIn();
+    setMood(rg);this.hi=hemi.intensity;this.bd=new Backdrop(rg);this.T=new Terrain(rg);if(ch)this.T.ramps=this.T.ramps.filter((r,i)=>i%3==1).map(r=>[r[0],r[1],r[2]*.55]);this.T.prime(0);
     const c=this.car=buildCar(S.car),st=c.st;scene.add(c.g);
     c.x=0;c.hc=.62;c.y=this.T.h(0)+c.hc+.1;c.a=0;c.vx=0;c.vy=0;c.w=0;c.hp=c.mhp=st.hp;c.fuel=c.mf=st.fuel;c.mn=Math.max(1.4,1+.4*st.nit);c.nit=st.nit?c.mn:0;c.air=0;c.airT=0;c.flip=0;c.up=0;c.gt=0;c.rpm=0;c.inv=0;c.stuck=0;c.out=0;
     const f=c.wh.filter(w=>w.front)[0],r=c.wh.filter(w=>!w.front)[0];c.W=[{lx:f.o.position.z*c.k,r:f.r,c:0,sp:0,set:c.wh.filter(w=>w.front)},{lx:r.o.position.z*c.k,r:r.r,c:0,sp:0,set:c.wh.filter(w=>!w.front)}];
     this.z=[];this.it=[];this.bul=[];this.cash={kill:0,dist:0,air:0,coin:0};this.k=0;this.combo=0;this.ct=0;this.t=0;this.endT=0;this.max=0;this.act=0;
     this.plan();c.rage=window.RAGE||0;c.robo=0;c.g.visible=true;this.forkStart();this.evStart();this.hi=hemi.intensity;
-    this.fin=this.gate(rg);this.cx=6;this.cy=c.y+2;UI.drive(this);AU.play('start',.8);
+    this.rk=[];c.rg0=0;c.bz=0;this.fin=this.gate(rg);if(ch)this.chInit();this.cx=6;this.cy=c.y+2;UI.drive(this);AU.play('start',.8);
   },
   gate(rg){const K=new Kit(),x=rg.dist+13,y=this.T.h(rg.dist);K.model('building_f',x+4,y,-7,7.5,0,0xd8c0a8);K.model('building_a',x+13,y,-9,7,Math.PI/2,0xc0b0a4);
     K.box(rg.dist,y+3.1,2.9,.25,6.2,.25,0x3a3a3e);K.box(rg.dist,y+3.1,-2.9,.25,6.2,.25,0x3a3a3e);K.box(rg.dist,y+6,0,.4,1.3,6.2,0xb8321f);for(let i=0;i<6;i++)K.box(rg.dist-.22,y+6,-2.6+i*1.04,.05,.9,.5,i%2?0xffffff:0x222222);
@@ -111,8 +111,7 @@ const Drive={
     for(const R of this.T.ramps)for(let i=0;i<6;i++)this.q.push([R[0]+R[1]+2+i*1.6,'coin',R[2]+1.6+Math.sin((i+1)/7*Math.PI)*1.8,1]);
     for(x=d*.3;x<d-30;x+=d*.27)this.q.push([x+rnd(-12,12),'fuel']);
     // toplanan nitro: yolda ve bazı rampaların üstünde havada
-    for(x=d*.1;x<d-25;x+=d*.19)this.q.push([x+rnd(-8,8),'nitro',.9]);
-    this.T.ramps.forEach((R,i)=>{if(i%2==0)this.q.push([R[0]+R[1]+6.5,'nitro',R[2]+3.6,1])});
+    {const n=this.ch?18:clamp(Math.round(d/520),2,5),sp=(d-60)/n;for(let i=0;i<n;i++){const X=40+sp*(i+.55),R=i%2&&this.T.ramps.find(r=>Math.abs(r[0]-X)<sp*.4);this.q.push(R?[R[0]+R[1]+6.5,'nitro',R[2]+3.6,1]:[X+rnd(-10,10),'nitro',.9])}}
     this.q.sort((a,b)=>a[0]-b[0]);this.qi=0},
   spawn(e){const[x,t,a,abs]=e,y=this.T.h(x);
     if(t=='z'){if(this.z.length>26)return;const d=ET[a],A=getActor('d'+a,d.r,d.h,d.tint,d.fat);const z={x,y,z:rnd(-1.5,1.5),t:a,d,A,hp:(d.big?70:d.hp*.8)*Math.pow(1.62,Math.min(this.rp,6))*Math.pow(1.25,Math.max(0,this.rp-6))*(this.ri>11?1.25:1)*this.rg.yz,st:0,at:0,ph:rnd(9)};A.root.position.set(x,y,z.z);A.play(d.run,{speed:rnd(.8,1.2)});A.mx.update(rnd(1));z.mh=z.hp;this.z.push(z)}
@@ -133,8 +132,8 @@ const Drive={
       o.m.position.set(x,o.y,0);if(t!='coin'&&t!='fuel'&&t!='nitro'&&t!='chest')o.m.rotation.z=Math.atan(this.T.slope(x));scene.add(o.m);this.it.push(o)}},
   addCash(k,n,x,y,z=1){n=n*.85*(this.em||1)*(k=='air'&&this.ev&&this.ev.k=='moon'?2:1)*this.rg.mul*(this.car.st.t=='loot'?1.3:1);this.cash[k]+=n;if(x!==undefined)float(x,y,'+$'+N(n),'#ffd84a',z)},
   hurt(d,w){const c=this.car;if(c.robo>0)return;d*=this.rg.yd;if(window.DMG)DMG[w||'?']=(DMG[w||'?']||0)+d/c.mhp;if(c.hp<=0||this.done)return;c.hp-=d;UI.hit(d/c.mhp);if(c.hp<=0){c.hp=0;FX.boom(c.x,c.y+.5,1.6);slowmo(.35,.7);c.vy+=6;c.w+=rnd(-3,3);this.finish('wreck')}},
-  finish(w){if(this.done)return;this.done=w;this.endT=w=='arrive'?2.1:1.7;if(w=='arrive'){AU.play('win',.7);AU.play('skid',.5);UI.toast(T('VARDIN!','ARRIVED!'))}else{AU.play('lose',.6);UI.toast(w=='fuel'?T('YAKIT BİTTİ','OUT OF FUEL'):T('ARAÇ PATLADI','WRECKED'))}},
-  kill(z,vx,how){if(z.st==2)return;z.st=2;z.at=0;const g=z.d.goo;this.k++;S.kills++;ev('kill');this.combo++;this.rage(z.d.big?4:1);this.ct=2.4;ev('combo',this.combo,1);{const c=this.car,t=c.st.t;if(t=='rush')c.nit=Math.max(c.nit,Math.min(c.mn,c.nit+.07));if(t=='grind'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.0013)}const m=1+Math.min(1.5,this.combo*.04);
+  finish(w){if(this.done)return;this.done=w;this.endT=w=='arrive'?2.1:1.7;if(w=='arrive'){AU.play('win',.7);AU.play('skid',.5);UI.toast(T('VARDIN!','ARRIVED!'))}else if(w=='boss'){this.endT=3}else if(w=='escape'){this.endT=2.2;AU.play('lose',.6);UI.toast(T('PATRON KAÇTI!','BOSS ESCAPED!'))}else{AU.play('lose',.6);UI.toast(w=='fuel'?T('YAKIT BİTTİ','OUT OF FUEL'):T('ARAÇ PATLADI','WRECKED'))}},
+  kill(z,vx,how){if(z.st==2)return;if(z.ch){if(z.hp<=0)this.chWin(z);return}z.st=2;z.at=0;const g=z.d.goo;this.k++;S.kills++;ev('kill');this.combo++;this.rage(z.d.big?4:1);this.ct=2.4;ev('combo',this.combo,1);{const c=this.car,t=c.st.t;if(t=='rush')c.nit=Math.max(c.nit,Math.min(c.mn,c.nit+.03));if(t=='grind'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.0013)}const m=1+Math.min(1.5,this.combo*.04);
     this.addCash('kill',z.d.$*.42*m,z.x,z.y+z.d.h+.3,z.d.big?1.4:.9);AU.play(pick(['splat1','splat2','splat3']),.75);if(Math.random()<.3)AU.play(pick(['z1','z2','z4']),.45);
     FX.goo(z.x,z.y+z.d.h*.55,z.d.big?16:9,g,vx);FX.chunks(z.x,z.y+.8,z.d.big?8:4,g,vx*.6,z.y);
     z.vx=vx*rnd(.55,.95)+rnd(-1,2);z.vy=Math.abs(vx)*.28+rnd(3,7);z.vz=rnd(-3,1.5);z.vr=rnd(-9,-3);z.A.play('Death',{once:true,speed:1.4,fade:.05});
@@ -147,7 +146,7 @@ const Drive={
   brk(o,v){if(!o.on)return;o.on=0;scene.remove(o.m);dropTree(o.m);ev(o.t=='barrel'||o.t=='mine'?'barrel':'crate');if(o.t=='barrel'||o.t=='mine'){this.addCash('kill',3,o.x,o.y+2);this.blast(o.x,o.y+.7,4,60)}else{AU.play('wood',.9);FX.chunks(o.x,o.y+1,12,pick([0xa8743c,0x8f6032]),v*.6,o.y);FX.dust(o.x,o.y+.6,5)}},
   phys(dt){if(this.car.robo>0)return this.roboPhys(dt);
     const c=this.car,T0=this.T,st=c.st,ca=Math.cos(c.a),sa=Math.sin(c.a),G=this.ev&&this.ev.k=='moon'?10:19;let fx=0,fy=-G,tq=0,on=0;
-    const run=!this.done&&c.fuel>0,gas=run&&IN.gas&&!IN.brake?1:0,br=(run&&IN.brake)||this.done=='arrive';const bo=!this.done&&c.hp>0&&IN.boost&&c.nit>0;c.bo=bo;
+    const run=!this.done&&c.fuel>0,gas=run&&IN.gas&&!IN.brake?1:0,br=(run&&IN.brake)||this.done=='arrive'||this.done=='boss'||this.done=='escape';const bo=!this.done&&c.hp>0&&IN.boost&&c.nit>0;c.bo=bo;
     const vf=c.vx*ca+c.vy*sa,ext=.13,trv=.34,Ky=105,Kd=9.5;
     for(const w of c.W){const lx=w.lx,ly=w.r-c.hc-ext,px=c.x+lx*ca-ly*sa,py=c.y+lx*sa+ly*ca;const s=T0.slope(px),nl=1/Math.hypot(1,s),nx=-s*nl,ny=nl,tx=ny,ty=-nx;const d=(py-T0.h(px))*ny,pen=w.r-d;
       if(pen>0){on++;const rx=px-nx*w.r-c.x,ry=py-ny*w.r-c.y,vx=c.vx-c.w*ry,vy=c.vy+c.w*rx,vn=vx*nx+vy*ny,vt=vx*tx+vy*ty;
@@ -169,7 +168,7 @@ const Drive={
   update(dt){
     const c=this.car,st=c.st,rg=this.rg;this.t+=dt;c.inv-=dt;const n=Math.max(1,Math.ceil(dt*150));for(let i=0;i<n;i++)this.phys(dt/n);
     this.T.ensure(c.x);
-    if(!this.done){const eco=(st.t=='eco'?.85:1)*rg.yf;if(c.gas)c.fuel-=dt*eco;else c.fuel-=dt*.12;if(st.t=='heal'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.011*dt);if(c.fuel<0)c.fuel=0}
+    if(this.ch)c.fuel=c.mf;if(!this.done){const eco=(st.t=='eco'?.85:1)*rg.yf;if(c.gas)c.fuel-=dt*eco;else c.fuel-=dt*.12;if(st.t=='heal'&&c.hp>0)c.hp=Math.min(c.mhp,c.hp+c.mhp*.011*dt);if(c.fuel<0)c.fuel=0}
     // hava ve takla ödülü
     if(c.robo>0){}else if(!c.on){c.airT+=dt;if(c.airT>.45&&!S.tut.t&&!this.done){S.tut.t=1;UI.toast(T('▲ ▼ ile burnunu ayarla!','Use ▲ ▼ to tilt!'))}c.flip+=c.w*dt}else{if(c.airT>.75&&c.hp>0&&!this.done){const f=Math.round(Math.abs(c.flip)/TAU);ev('air');if(f)ev('flip',f);this.addCash('air',c.airT*4+f*25,c.x,c.y+2.6,1.2);UI.toast(f?(f>1?f+'x ':'')+T('TAKLA!','FLIP!'):T('UÇUŞ!','AIRTIME!'),1);AU.play('metal2',.5);FX.dust(c.x,c.y-.5,7,rg.gr);shake(.2)}c.airT=0;c.flip=0}
     // ters kaldıysa toparla
@@ -183,7 +182,7 @@ const Drive={
     this.view(dt);
   },
   zombies(dt){const c=this.car,st=c.st;let act=0;
-    for(let i=this.z.length-1;i>=0;i--){const z=this.z[i],A=z.A,dx=c.x-z.x;
+    for(let i=this.z.length-1;i>=0;i--){const z=this.z[i],A=z.A,dx=c.x-z.x;if(z.ch){this.chAI(z,dt);continue}
       if(dx>20||z.x-c.x>50||z.y<-60){freeActor(A);this.z.splice(i,1);continue}
       if(z.st==2){z.at+=dt;z.vy-=22*dt;z.x+=z.vx*dt;z.y+=z.vy*dt;z.z+=z.vz*dt;const h=this.T.h(z.x);if(z.y<h){z.y=h;if(z.vy<-4)FX.goo(z.x,h+.1,3,z.d.goo);z.vy*=-.25;z.vx*=.4;z.vz*=.4;z.vr*=.2}A.root.rotation.z+=z.vr*dt;if(z.at>1.5){freeActor(A);this.z.splice(i,1);continue}}
       else{const h=this.T.h(z.x),near=Math.abs(dx),d=z.d;z.y=h;
@@ -203,7 +202,7 @@ const Drive={
   items(dt){const c=this.car;for(let i=this.it.length-1;i>=0;i--){const o=this.it[i];if(!o.on||c.x-o.x>18){if(o.on)dropTree(o.m);this.it.splice(i,1);continue}
       if(o.t=='chest'){o.m.position.y=o.y+Math.abs(Math.sin(this.t*3))*.12;if(Math.random()<.2)PA.emit({x:o.x+rnd(-.8,.8),y:o.y+rnd(.2,1.6),z:.6,vy:1,l:.5,s:.35,f:7,c:0xffe070});if(Math.abs(c.x-o.x)<2.4&&c.y-o.y<4.5&&c.hp>0){o.on=0;dropTree(o.m);this.chest(o)}continue}
       if(o.t=='coin'){if(o.fall){const g=this.T.h(o.x)+.9;o.y-=o.fall*dt;if(o.y<g){o.y=g;o.fall=0}o.m.position.y=o.y}o.m.rotation.y+=dt*4;const dx=c.x-o.x,dy=c.y+.3-o.y;if(Math.abs(dx)<2.4&&Math.abs(dy)<(c.robo>0?5:1.9)){o.on=0;dropTree(o.m);this.addCash('coin',1.2);ev('coin');AU.play('coin',.45,1.1+Math.random()*.3);PA.emit({x:o.x,y:o.y,z:.5,l:.25,s:.4,s1:1.3,f:7,c:0xffe070})}continue}
-      if(o.t=='nitro'){o.m.rotation.y+=dt*3;o.m.rotation.z=.3;o.m.position.y=o.y+Math.sin(this.t*4+o.x)*.14;if(Math.random()<.12)PA.emit({x:o.x+rnd(-.5,.5),y:o.y+rnd(-.5,.6),z:.4,vy:1,l:.5,s:.35,f:7,c:0x60c0ff});if(Math.abs(c.x-o.x)<2.3&&Math.abs(c.y-o.y)<2){o.on=0;dropTree(o.m);c.nit=Math.min(c.mn*1.5,c.nit+Math.max(.9,c.mn*.45));AU.play('power',.55,1.3);ev('nitro');float(o.x,o.y+1.2,'+'+T('NİTRO','NITRO'),'#7cc8ff',1.2);FX.ring(o.x,o.y,0x60c0ff,5)}continue}
+      if(o.t=='nitro'){o.m.rotation.y+=dt*3;o.m.rotation.z=.3;o.m.position.y=o.y+Math.sin(this.t*4+o.x)*.14;if(Math.random()<.12)PA.emit({x:o.x+rnd(-.5,.5),y:o.y+rnd(-.5,.6),z:.4,vy:1,l:.5,s:.35,f:7,c:0x60c0ff});if(Math.abs(c.x-o.x)<2.3&&Math.abs(c.y-o.y)<2){o.on=0;dropTree(o.m);c.nit=Math.min(c.mn*1.1,c.nit+Math.max(.8,c.mn*.26));AU.play('power',.55,1.3);ev('nitro');float(o.x,o.y+1.2,'+'+T('NİTRO','NITRO'),'#7cc8ff',1.2);FX.ring(o.x,o.y,0x60c0ff,5)}continue}
       if(o.t=='fuel'){o.m.rotation.y=Math.sin(this.t*3)*.5;o.m.position.y=o.y+Math.sin(this.t*4)*.12;if(Math.abs(c.x-o.x)<2.2&&Math.abs(c.y-o.y)<2){o.on=0;dropTree(o.m);c.fuel=Math.min(c.mf,c.fuel+c.mf*.2);AU.play('fuel',.8);ev('fuel');float(o.x,o.y+1.4,'+'+T('YAKIT','FUEL'),'#ff8a5a',1.2);FX.heal(o.x,o.y+.5)}continue}
       if(c.robo>0&&!o.fly)continue;
       if(TRAP[o.t]){this.trap(o,dt);continue}
@@ -227,11 +226,11 @@ const Drive={
     if(c.gas&&Math.random()<.25)PN.emit({x:c.x+(c.R-.1)*ca,y:c.y+(c.R)*sa-.2,z:.4,vx:c.vx*.6-1,vy:.7,l:.5,s:.2,s1:.8,f:1,c:0x666666,a:.35});
     if(c.hp<c.mhp*.35&&Math.random()<.25)PN.emit({x:c.x+c.L*.6*ca,y:c.y+.4,z:.2,vx:c.vx*.7,vy:2,l:.8,s:.4,s1:1.4,f:2,c:0x2a2a2a,a:.55});
     c.rpm=damp(c.rpm,c.gas?.35+.65*clamp(Math.abs(c.vf)/c.st.vm,0,1):.12+.4*clamp(Math.abs(c.vf)/c.st.vm,0,1),6,dt);AU.engine(c.hp>0&&c.fuel>0?c.rpm:0,c.gas?1:0);if(c.saw)for(const m of c.saw.children)m.rotation.z-=dt*22;
-    const sp=clamp(c.vx/22,0,1),P=E.portrait,W=P?9.6:19,alt=clamp(c.y-this.T.h(c.x+2)-1.2,0,16),d=camDist(W+sp*2.6,P?13:8.8+sp*2.4)*(1+alt*.05)*(1+this.rz*.16);this.cd=damp(this.cd||d,d,2.5,dt);
-    const lead=P?2.3+sp*1.5:4.5+sp*3;this.cx=damp(this.cx,c.x+lead,5,dt);this.cy=damp(this.cy,c.y-alt*.42+this.rz*1.3,5,dt);
+    const sp=clamp(c.vx/22,0,1),P=E.portrait,W=P?9.6:19,alt=clamp(c.y-this.T.h(c.x+2)-1.2,0,16),d=camDist(W+(this.ch?P?4:3:0)+sp*2.6,(P?13:8.8+sp*2.4)+(this.ch&&!P?1.5:0))*(1+alt*.05)*(1+this.rz*.16);this.cd=damp(this.cd||d,d,2.5,dt);
+    const lead=(P?2.3+sp*1.5:4.5+sp*3)+(this.ch?(P?1.2:2.5)+clamp(c.vx,0,44)*.17:0);this.cx=damp(this.cx,c.x+lead,5,dt);this.cy=damp(this.cy,c.y-alt*.42+this.rz*1.3,5,dt);
     const hh=this.cd*Math.tan(cam.fov*Math.PI/360);placeCam(this.cx,this.cy+(P?-hh*.06:hh*.22),this.cd,P?.17:.13);
     setSun(c.x+4,c.y,this.rg.sun[2]);this.bd.update(cam.position.x,this.cy);ambient(this.rg,this.cx,this.cy,16,dt);UI.driveHud(this)},
-  free(){AU.engine(0);this.extraFree();this.bd.free();this.T.free();for(const z of this.z)freeActor(z.A);for(const o of this.it)if(o.on)dropTree(o.m);dropTree(this.fin);dropTree(this.car.g);this.z=[];this.it=[];this.bul=[];this.sent=0;this.cd=0;PN.clear();PA.clear();FL.length=0}
+  free(){AU.engine(0);show('#cboss',0);this.rk=[];this.ch=null;this.extraFree();this.bd.free();this.T.free();for(const z of this.z)freeActor(z.A);for(const o of this.it)if(o.on)dropTree(o.m);dropTree(this.fin);dropTree(this.car.g);this.z=[];this.it=[];this.bul=[];this.sent=0;this.cd=0;PN.clear();PA.clear();FL.length=0}
 };
 function placeCam(x,y,d,tilt){const s=E.shake,sx=rnd(-1,1)*s*.5,sy=rnd(-1,1)*s*.5;cam.position.set(x+sx,y+Math.sin(tilt)*d+sy,Math.cos(tilt)*d);cam.lookAt(x+sx,y+sy,0);if(s>.1)cam.rotation.z+=rnd(-1,1)*s*.012}
 function setMood(rg,room){

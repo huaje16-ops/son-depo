@@ -34,7 +34,7 @@ Drive.addCash=function(k,n,x,y,z){return ac.call(this,k,k=='air'&&this.car.st.t=
 Drive.rage=function(n){return ra.call(this,this.car.st.t=='titan'?n*2:n)};
 Drive.toRobo=function(){const b=this.car.robo>0;tr.call(this);const c=this.car;if(!b&&c.robo>0&&c.st.t=='titan')c.robo=c.rbM=12};
 Drive.update=function(dt){up.call(this,dt);const c=this.car,t=c.st.t;if(this.done||c.hp<=0||c.robo>0||dt<=0)return;
-  if(t=='regen'&&!c.bo)c.nit=Math.min(c.mn,c.nit+c.mn*.05*dt);
+  if(t=='regen'&&!c.bo)c.nit=Math.min(c.mn,c.nit+c.mn*.022*dt);
   const P=Math.pow(1.5,this.rp),ca=Math.cos(c.a),sa=Math.sin(c.a),at=(lx,ly)=>[c.x+lx*ca-ly*sa,c.y+lx*sa+ly*ca];
   if(t=='flame'){c.fl=(c.fl||0)-dt;let on=0;for(const z of this.z){const d=z.x-c.x;if(z.st<2&&d>c.L-.3&&d<c.L+6.5&&Math.abs(z.y-c.y)<3){on=1;if(c.fl<=0){z.hp-=(16+7*c.st.l('gun'))*P;z.A.flash();if(z.hp<=0)this.kill(z,c.vx*.6+4)}}}
     if(c.fl<=0)c.fl=.16;if(on){const[x,y]=at(c.L+.1,-.15);for(let i=0;i<2;i++)PA.emit({x,y,z:rnd(-.3,.5),vx:c.vx+ca*rnd(11,17),vy:c.vy+sa*14+rnd(-1.5,2),l:rnd(.25,.42),s:.6,s1:2.3,f:pick([0,3,1]),c:0xffb040,c1:0xe02808,a:.85});c.fs=(c.fs||0)-dt;if(c.fs<=0){c.fs=.3;AU.play('rocket',.18,.7)}}}

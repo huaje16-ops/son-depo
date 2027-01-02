@@ -49,17 +49,17 @@ const ACH=[
  {k:'room',i:'buildings',n:['Temizlikçi','Cleaner'],t:[5,30,100,300,800]},
  {k:'boss',i:'skull',n:['Dev avcısı','Boss slayer'],t:[1,5,15,40,100]},
  {k:'frag',i:'puzzle-piece',n:['Parça avcısı','Part hunter'],t:[5,30,80,200,500]},
- {k:'_reg',i:'flag-checkered',n:['Gezgin','Explorer'],t:[1,5,10,20,30,45,60],x:['Ulaşılan bölge','Regions reached']},
- {k:'_car',i:'car-profile',n:['Koleksiyoncu','Collector'],t:[2,4,6,8,11,15],x:['Sahip olunan araç','Cars owned']},
- {k:'_wpn',i:'sword',n:['Silah ustası','Arms dealer'],t:[2,4,6,9,12,15,18],x:['Sahip olunan silah','Weapons owned']}
+ {k:'_reg',i:'flag-checkered',n:['Gezgin','Explorer'],t:[1,5,10,20,30,45,60,75,90],x:['Ulaşılan bölge','Regions reached']},
+ {k:'_car',i:'car-profile',n:['Koleksiyoncu','Collector'],t:[2,4,6,8,11,15,18],x:['Sahip olunan araç','Cars owned']},
+ {k:'_wpn',i:'sword',n:['Silah ustası','Arms dealer'],t:[2,4,6,9,12,15,18,21,24],x:['Sahip olunan silah','Weapons owned']}
 ];
-const AST=[1,2,3,5,8,12,15];
+const AST=[1,2,3,5,8,12,15,18,22];
 const aVal=k=>k=='_reg'?S.arrived.reduce((a,b)=>a+b,0):k=='_car'?Object.keys(S.cars).length:k=='_wpn'?Object.keys(S.wpns).length:S.st[k]||0;
 const aText=(a,n)=>a.x?T(...a.x):mText(a.k,n);
 const GIFT=[['c',80],['s',1],['p',5],['s',2],['c',220],['p',12],['s',5]];
 const giftReady=()=>S.gift.d!==DAYK();
 const cnt={day:()=>S.day.m.filter(m=>m.p>=m.n&&!m.c).length+CHR[0].filter((n,i)=>gotS(S.day)>=n&&!S.day.ch[i]).length,week:()=>S.week.m.filter(m=>m.p>=m.n&&!m.c).length+CHR[1].filter((n,i)=>gotS(S.week)>=n&&!S.week.ch[i]).length,ach:()=>ACH.filter(a=>{const l=S.ach[a.k]||0;return l<a.t.length&&aVal(a.k)>=a.t[l]}).length};
-function migrate(){S.frag=S.frag||{};S.pets=S.pets||{};if(S.pet===undefined)S.pet=null;S.eggs=S.eggs||0;if(!S.seen)S.seen=S.runs?NEWS[1].v:NEWS[0].v;for(const k of['arrived','best','won','rb'])while(S[k].length<REG.length)S[k].push(0);S.won.forEach((w,i)=>{if(w)S.open=Math.max(S.open,Math.min(REG.length-1,i+1))});S.st=S.st||{};S.ach=S.ach||{};if(!S.st.kill&&S.kills)S.st.kill=S.kills;if(!S.st.boss){const w=S.won.filter(Boolean).length;if(w){S.st.boss=w;S.st.room=w*6}}if(!S.st.dist){const d=S.best.reduce((a,b)=>a+b,0);if(d)S.st.dist=Math.round(d)}if(!S.st.combo&&S.combo)S.st.combo=S.combo;S.won.forEach((w,i)=>{if(w)S.rb[i]=10});if(!S.cars[S.car])S.car=0;rollover();save()}
+function migrate(){S.frag=S.frag||{};S.pets=S.pets||{};if(S.pet===undefined)S.pet=null;S.eggs=S.eggs||0;S.mut=S.mut||0;S.isl=S.isl||{t:0,n:3};S.chz=S.chz||{};for(const k in S.pets){const q=S.pets[k];if(q.x!==undefined){delete q.x;S.mut+=8}q.s=q.s||[0,0,0]}if(!S.seen)S.seen=S.runs?NEWS[1].v:NEWS[0].v;for(const k of['arrived','best','won','rb'])while(S[k].length<REG.length)S[k].push(0);S.won.forEach((w,i)=>{if(w)S.open=Math.max(S.open,Math.min(REG.length-1,i+1))});S.st=S.st||{};S.ach=S.ach||{};if(!S.st.kill&&S.kills)S.st.kill=S.kills;if(!S.st.boss){const w=S.won.filter(Boolean).length;if(w){S.st.boss=w;S.st.room=w*6}}if(!S.st.dist){const d=S.best.reduce((a,b)=>a+b,0);if(d)S.st.dist=Math.round(d)}if(!S.st.combo&&S.combo)S.st.combo=S.combo;S.won.forEach((w,i)=>{if(w)S.rb[i]=10});if(!S.cars[S.car])S.car=0;rollover();save()}
 
 // biten her görevi, başarıyı ve sandığı tek seferde toplar
 function claimAll(){let st=0,c=0,p=0;for(const[L,w]of[[S.day,0],[S.week,1]]){for(const m of L.m)if(!m.c&&m.p>=m.n){m.c=1;st+=m.s;p+=m.s}CHR[w].forEach((n,i)=>{if(!L.ch[i]&&gotS(L)>=n){L.ch[i]=1;const R=chestR(w,i);c+=Math.round(R.c*REG[S.open].mul);p+=R.p}})}

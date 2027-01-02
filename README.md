@@ -4,8 +4,8 @@ Yandan görünüşlü 3D zombi ve araba oyunu. Yolda zombileri ez, yakıt bitmed
 
 **Oynamak için:** `index.html` dosyasını tarayıcıda aç. Telefonda yatay tutman önerilir. Türkçe ve İngilizce.
 
-- 30 bölge ve 30 patron
-- 8 araç, 12 silah (6 tanesi yalnızca binalardan toplanan parçalarla yapılır)
+- 90 bölge ve 90 patron, her 5 bölgede bir patron kovalamacası
+- 18 araç, 24 silah (18 tanesi yalnızca binalardan toplanan parçalarla yapılır)
 - Günlük ve haftalık görevler, başarılar, seviye sistemi
 
 ## Tuşlar (bilgisayar)
