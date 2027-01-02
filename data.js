@@ -147,6 +147,7 @@ r.yd*=(i<9?.58:i<30?.58+.32*clamp((i-9)/7,0,1):.92)*(i?1.42+.38*clamp((i-3)/6,0,
 const D1=['1 Ocak','January 1'],D31=['31 Aralık','December 31'];
 const D2=['2 Ocak','January 2'];
 const NEWS=[
+ {v:27,d:D2,i:'rocket-launch',t:['Bina güçleri onarıldı','Building power-ups fixed'],l:[['Bazuka Mermisi hiç ateş etmiyordu, artık 3 saniyede bir dev roket atıyor','Bazooka Round never fired, it now launches a giant rocket every 3 s'],['Fırtına Bulutu artık görünüyor, kalın şimşek iniyor ve çevreye de vuruyor','Storm Cloud is now visible, with thick bolts that also hit nearby foes'],['Testere, dron, yakma, patlama ve delme güçleri özel silahlarla da işe yarıyor','Saw, drone, fire, blast and pierce now work with special weapons too']]},
  {v:26,d:D2,i:'trend-up',t:['Sana göre zorluk','Difficulty that fits you'],l:[['Yoldaki hasar artık sana göre ayarlanıyor: canın çok kalırsa sonraki yol sertleşir, patlarsan yumuşar','Road damage now adapts: finish with lots of health and the next road hits harder, wreck and it eases off'],['Tamir çantası azaldı, canın %15 dolar','Fewer repair kits, each restores 15%']]},
  {v:25,d:D2,i:'wrench',t:['Arabalar daha dayanıklı','Tougher cars'],l:[['Yoldaki hasar belirgin azaldı, araba bir anda patlamıyor','Road damage is much lower and cars no longer blow up in an instant'],['Yola tamir çantası geldi: alınca canın %20 dolar','Repair kits on the road: each restores 20% health'],['Havadan sert düşünce araba daha az hasar alıyor','Hard landings hurt the car less']]},
  {v:24,d:D2,i:'signpost',t:['Alt yolda 12 gizli yer','12 secret places below'],l:[['Alt yolu seçince bambaşka bir yere giriyorsun: kristal mağara, lav tüneli, metro, su altı, uzaylı gezegeni ve dahası','The low road now leads somewhere else: crystal cave, lava tunnel, metro, undersea, alien planet and more'],['Yer her seferinde rastgele, hepsini görmeden aynısı gelmez','Places are random, with no repeats until you have seen them all'],['Yol ayrımı artık haritada bir kere çıkıyor, daha uzun ve daha çok sandıklı','One fork per map, now longer and with more chests']]},
@@ -251,7 +252,7 @@ const PW=[
  {k:'dmg',i:'sword',r:0,x:5,n:['Ağır Mermi','Heavy Rounds'],d:['+%20 hasar','+20% damage'],f:p=>p.dmg*=1.2},
  {k:'rate',i:'lightning',r:0,x:5,n:['Hızlı Tetik','Quick Trigger'],d:['+%18 atış hızı','+18% fire rate'],f:p=>p.rate*=1.18},
  {k:'crit',i:'target',r:0,x:4,n:['Keskin Göz','Sharp Eye'],d:['+%12 kritik şansı','+12% crit chance'],f:p=>p.crit+=.12},
- {k:'hp',i:'heart',r:0,x:4,n:['Sağlam Bünye','Tough Body'],d:['+25 can ve iyileşme','+25 health and heal'],f:p=>{p.mhp+=25;p.heal(35)}},
+ {k:'hp',i:'heart',r:0,x:4,n:['Sağlam Bünye','Tough Body'],d:['+%15 can ve iyileşme','+15% health and heal'],f:p=>{const h=Math.max(25,Math.round(p.mhp*.15));p.mhp+=h;p.heal(h*1.5)}},
  {k:'arm',i:'shield',r:0,x:4,n:['Hurda Zırh','Scrap Armor'],d:['Alınan hasar -%13','Take 13% less damage'],f:p=>p.arm*=.87},
  {k:'spd',i:'person-simple-run',r:0,x:3,n:['Çevik Ayak','Light Feet'],d:['+%12 koşu hızı','+12% move speed'],f:p=>p.spd*=1.12},
  {k:'gold',i:'coins',r:0,x:3,n:['Hurdacı','Scavenger'],d:['+%30 para','+30% cash'],f:p=>p.gold+=.3},
@@ -284,7 +285,7 @@ const PW=[
  {k:'sentry',i:'hammer',r:1,x:2,n:['Kurma Taret','Sentry Gun'],d:['Her odada yanına taret kurulur','A turret is set up in every room'],f:p=>p.sentry=(p.sentry||0)+1},
  {k:'storm',i:'cloud-lightning',r:2,x:2,n:['Fırtına Bulutu','Storm Cloud'],d:['Gökten düşmanlara yıldırım düşer','Lightning strikes enemies from above'],f:p=>p.storm=(p.storm||0)+1},
  {k:'shield',i:'shield-chevron',r:2,x:2,n:['Enerji Kalkanı','Energy Shield'],d:['12 saniyede bir vuruşu tamamen engeller','Blocks one hit every 12 seconds'],f:p=>p.shield=(p.shield||0)+1},
- {k:'mega',i:'rocket-launch',r:2,x:1,n:['Bazuka Mermisi','Bazooka Round'],d:['Her 8. atış dev bir roket olur','Every 8th shot is a giant rocket'],f:p=>p.mega=1}
+ {k:'mega',i:'rocket-launch',r:2,x:1,n:['Bazuka Mermisi','Bazooka Round'],d:['3 saniyede bir dev roket atar','Fires a giant rocket every 3 s'],f:p=>p.mega=1}
 ];
 const RAR=[['Sıradan','Common','#d9c7a5'],['Nadir','Rare','#5cc8ff'],['Destansı','Epic','#ff7ad9']];
 /* ---------- düşmanlar ---------- */

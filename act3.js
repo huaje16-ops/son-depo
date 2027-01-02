@@ -10,7 +10,7 @@ const mutVial=(s=1)=>{const K=new Kit();K.cyl(0,0,0,.17,.42,0x58e838);K.cyl(0,-.
 const isCh=i=>(i+1)%5==0;
 {const sp=Room.spawnBoss,hi=Room.hitE,ai=Room.bossAI;
 Room.spawnBoss=function(){sp.call(this);this.boss.esc=isCh(this.ri);if(this.boss.esc)setTimeout(()=>{if(Game.m==this&&!this.dead)UI.toast(T('Canı azalınca kaçacak!','It will flee when hurt!'),1)},2200)};
-Room.hitE=function(e,d,o={}){if(e.st=='flee')return;const p=this.p;if(p.first&&!o.nc&&e.hp>=e.mhp*.999)d*=1+p.first;if(p.frenzy&&this.fz)d*=1+.03*p.frenzy*Math.min(20,this.fz);
+Room.hitE=function(e,d,o={}){if(e.st=='flee')return;const p=this.p;const W=!o.nc||o.wp;if(W&&p.pierce&&NP(p.w))d*=1+.15*p.pierce;if(p.first&&W&&e.hp>=e.mhp*.999)d*=1+p.first;if(p.frenzy&&this.fz)d*=1+.03*p.frenzy*Math.min(20,this.fz);
   const r=hi.call(this,e,e.esc?Math.max(0,Math.min(d,(e.hp-e.mhp*.3)*1.01)):d,o);if(e.esc&&e.st!='dead'&&e.hp<=e.mhp*.302)this.flee(e);return r};
 Room.flee=function(e){if(e.st=='drop')return;e.st='flee';e.T=.9;e.esc=0;e.vx=0;e.burn=0;e.slow=0;if(e.bm){dropTree(e.bm);e.bm=null}for(const q of this.rn_||[])dropTree(q.m);this.rn_=[];for(const b of this.eb)b.m&&dropTree(b.m);this.eb=[];for(const q of this.e)if(q!=e&&q.st!='dead'){q.hp=0;this.die(q,0)}
   this.p.inv=99;e.A.mat.emissive.setHex(0);AU.play('roar',1,.8);shake(.6);slowmo(.4,.5);UI.toast(T('PATRON KAÇIYOR!','THE BOSS IS FLEEING!'));e.A.play('Run',{speed:1.5})};
@@ -89,20 +89,29 @@ Room.pet=function(dt){if(!petL())return;const p=this.p;let q=this.pt;if(!q)q=thi
   if(P.k=='alien'){q.t=1.25*q.cd;this.bolt(px,py,tg.x,ty);AU.play('zap',.35,1.4);H(tg,D,{c:'#a8c8ff'});this.arc(tg,2+Math.floor(q.sp/2),D*.75)}
   if(P.k=='demon'){q.t=1.75*q.cd;q.n++;petTrail(px,py,tg.x,ty,0xff8030);this.blast(tg.x,ty,2.3+q.sp*.2,0,D*2)}};
 /* ---------- binadaki yeni güçler ---------- */
+// delme ek fayda vermeyen silahlar: Delici onlarda hasar verir
+const NP=w=>w.beam||w.met||w.hole||w.flame||w.stick||w.boomer||(w.pierce||0)>=3;
 const MEGA={...WPN[4],dmg:1,boom:3.6};
 {const up=Room.update,hu=Room.hurt,di=Room.die,fi=Room.fire,bu=Room.build,st=Room.start;
-Room.start=function(i){this.mu=0;this.fz=0;this.chz=0;this.sy=null;st.call(this,i)};
-const U=p=>p.dmg*Math.max(1,p.w.dmg*(p.w.n_||1)*p.w.rate/35),live=e=>e.st!='dead'&&e.st!='in'&&e.st!='drop'&&e.st!='flee';
+Room.start=function(i){this.mu=0;this.fz=0;this.sT=1;this.mg=1.5;this.bx=.5;this.clo=null;this.chz=0;this.sy=null;st.call(this,i)};
+const U=()=>Room.U(),live=e=>e.st!='dead'&&e.st!='in'&&e.st!='drop'&&e.st!='flee';
 Room.build=function(){bu.call(this);this.fz=0;this.sy=null;this.chz=0;this.door.visible=true;const p=this.p;p.inv=Math.min(p.inv,1);if(p.sentry&&'ceb'.includes(this.type)){const m=new THREE.Group(),h=prop('turret',1/Math.max(.1,GEO.turret.boundingBox?GEO.turret.boundingBox.max.y:1)*1.3);m.add(h);h.rotation.y=Math.PI/2;const x=this.type=='b'?this.W*.42:this.W*.3;m.position.set(x,0,-.6);this.g.add(m);this.sy={x,m,t:.5}}};
 Room.hurt=function(d,dir=0){const p=this.p;if(p.shield&&!(p.sT>0)&&!(p.inv>0)&&!this.dead&&!this.gone){p.sT=12/p.shield;p.inv=.7;FX.ring(p.x,p.y+1,0x70e0ff,7);FX.spark(p.x,p.y+1,14,0x90e8ff);AU.play('gem',.8,.8);float(p.x,p.y+2.3,T('ENGELLENDİ','BLOCKED'),'#8fe8ff',1.1);return}
-  const h=p.hp;hu.call(this,d,dir);if(p.hp<h){this.fz=0;if(p.thorn&&!this.dead)this.blast(p.x,p.y+.8,2.6+p.thorn*.6,0,30*p.thorn*U(p))}};
+  const h=p.hp;hu.call(this,d,dir);if(p.hp<h){this.fz=0;if(p.thorn&&!this.dead)this.blast(p.x,p.y+.8,2.6+p.thorn*.6,0,30*p.thorn*U())}};
 Room.die=function(e,vx){const was=e.st=='dead';di.call(this,e,vx);if(was)return;this.fz=(this.fz||0)+1;if(petOk()){const k=1+(this.p.mutm||0),n=e.d.boss?5+Math.floor(this.ri/12):Math.random()<(e.d.big?.24:.012)*k?1:0;for(let i=0;i<n;i++)this.loot('m',e.x,e.y+1,1)}};
-Room.fire=function(p,x,y,a,k){if(p.mega&&++this.mg>=8||p.mega&&this.mg===undefined){this.mg=0;const w=p.w;this.b.push({x,y,vx:Math.cos(a)*26,vy:Math.sin(a)*26,d:w.dmg*(w.n_||1)*p.dmg*Math.min(5,8/p.rate*.4),t:0,L:1,p:0,h:[],w:MEGA});AU.play('rocket',.6);FX.muzzle(x,y,a,2)}return fi.call(this,p,x,y,a,k)};
 Room.update=function(dt){const p=this.p,was=p.on,vy=p.vy;up.call(this,dt);if(Game.m!=this||!this.g||dt<=0)return;
   if(p.regen&&!this.dead&&!this.clear)p.hp=Math.min(p.mhp,p.hp+p.mhp*p.regen*dt);if(p.sT>0)p.sT-=dt;if(p.shield&&!(p.sT>0)&&Math.random()<.35&&!this.dead){const a=rnd(TAU);PA.emit({x:p.x+Math.cos(a)*.85,y:p.y+1+Math.sin(a)*1.1,z:.4,l:.3,s:.3,f:0,c:0x70e0ff})}
-  if(p.stomp&&!was&&p.on&&vy<-9&&!this.dead){let h=0;for(const e of[...this.e])if(live(e)&&Math.abs(e.x-p.x)<2.4+p.stomp*.8+e.w&&Math.abs(e.y-p.y)<1.3){h=1;this.hitE(e,16*p.stomp*U(p),{nc:1,vx:(e.x-p.x)*8,c:'#ffd080'})}FX.ring(p.x,p.y+.2,0xffd080,6+p.stomp*1.5);FX.dust(p.x,p.y,6);if(h)AU.play('slam',.35,1.4)}
-  if(p.storm&&!this.dead&&!this.gone){this.sT=(this.sT||1)-dt;if(this.sT<=0){const L=this.e.filter(live);this.sT=L.length?1.5/p.storm:.3;if(L.length){const e=pick(L);for(let i=0;i<3;i++)this.bolt(e.x+rnd(-.6,.6),this.H-.4,e.x,e.y+e.h*.5);AU.play('zap',.45,.8);FX.ring(e.x,e.y+.4,0xa0e0ff,5);this.hitE(e,42*U(p),{nc:1,c:'#a0e0ff'})}}}
-  const s=this.sy;if(s&&!this.dead&&!this.clear){s.t-=dt;const g=this.target(s.x,1,15);if(g){const a=Math.atan2(g.y+g.h*.5-1.1,g.x-s.x);s.m.rotation.y=damp(s.m.rotation.y,Math.cos(a)<0?Math.PI:0,10,dt);if(s.t<=0){s.t=.42/p.sentry;this.b.push({x:s.x+Math.cos(a)*.7,y:1.1+Math.sin(a)*.7,vx:Math.cos(a)*30,vy:Math.sin(a)*30,d:7*U(p),t:0,L:.6,p:0,h:[],w:WPN[0]});FX.muzzle(s.x+Math.cos(a)*.7,1.1+Math.sin(a)*.7,a,.6);AU.play('turret',.16,1.3)}}}}}
+  if(p.stomp&&!was&&p.on&&vy<-9&&!this.dead){let h=0;for(const e of[...this.e])if(live(e)&&Math.abs(e.x-p.x)<2.4+p.stomp*.8+e.w&&Math.abs(e.y-p.y)<1.3){h=1;this.hitE(e,16*p.stomp*U(),{nc:1,vx:(e.x-p.x)*8,c:'#ffd080'})}FX.ring(p.x,p.y+.2,0xffd080,6+p.stomp*1.5);FX.dust(p.x,p.y,6);if(h)AU.play('slam',.35,1.4)}
+  const on=!this.dead&&!this.gone&&!this.clear;
+  // fırtına: başının üstünde bulut gezer, yere kalın şimşek iner
+  if(p.storm&&on){const cx=this.clx=damp(this.clx||p.x,p.x,3,dt),cy=this.H-1.1;for(let i=0;i<2;i++)PN.emit({x:cx+rnd(-1.7,1.7),y:cy+rnd(-.25,.35),z:-.3,l:.35,s:1.1,s1:1.5,f:1,c:0x5a6480,a:.55});
+    this.sT-=dt;if(this.sT<=0){const L=this.e.filter(live);this.sT=L.length?1.5/p.storm:.2;if(L.length){const e=pick(L),x1=e.x,y1=e.y+.2;let x=clamp(cx+rnd(-1,1),0,this.W),y=cy;const n=6;for(let i=1;i<=n;i++){const t=i/n,X=i==n?x1:lerp(cx,x1,t)+rnd(-.7,.7),Y=lerp(cy,y1,t),q=Math.ceil(Math.hypot(X-x,Y-y)/.16);for(let k=0;k<q;k++){const u=k/q;PA.emit({x:lerp(x,X,u),y:lerp(y,Y,u),z:.6,l:.24,s:.75,s1:.2,f:0,c:0x50a8ff});PA.emit({x:lerp(x,X,u),y:lerp(y,Y,u),z:.65,l:.16,s:.34,f:0,c:0xffffff})}x=X;y=Y}
+      AU.play('zap',.8,.7);AU.play('boomlow',.3,1.6);shake(.22);FX.ring(x1,y1+.3,0xa0e0ff,8);FX.spark(x1,y1+.4,10,0xc0ecff);this.hitE(e,48*U(),{nc:1,c:'#a0e0ff'});for(const q of[...this.e])if(q!=e&&live(q)&&Math.hypot(q.x-x1,q.y-y1)<1.9+q.w)this.hitE(q,24*U(),{nc:1,c:'#a0e0ff'})}}}
+  // bazuka mermisi: 3 saniyede bir dev roket
+  if(p.mega&&on){this.mg-=dt;if(this.mg<=0){const g=this.target(p.x,p.y+1.15,22);this.mg=g?3:.2;if(g){const x=p.x,y=p.y+1.5,a=Math.atan2(g.y+g.h*.5-y,g.x-x);this.b.push({x,y,vx:Math.cos(a)*24,vy:Math.sin(a)*24,d:62*U(),t:0,L:1.4,p:0,h:[],w:MEGA,mg:1});AU.play('rocket',.9,.8);FX.muzzle(x+Math.cos(a),y+Math.sin(a),a,2.6);shake(.22)}}for(const b of this.b)if(b.mg){const a=Math.atan2(b.vy,b.vx);for(let i=-3;i<4;i++)PN.emit({x:b.x+Math.cos(a)*i*.13,y:b.y+Math.sin(a)*i*.13,z:.35,l:.03,s:.5,f:0,c:i>1?0xc8301c:0x4a5038,hold:1});PA.emit({x:b.x-Math.cos(a)*.6,y:b.y-Math.sin(a)*.6,z:.3,l:.16,s:1.7,s1:.4,f:0,c:0xffb040,c1:0xff3010});PN.emit({x:b.x-Math.cos(a)*.9,y:b.y-Math.sin(a)*.9,z:.1,l:.6,s:.5,s1:1.5,f:1,c:0xb0a8a0,a:.5})}}
+  // patlayan mermi, mermi atmayan silahlarda da patlatır
+  if(p.boom&&on&&(p.w.beam||p.w.met||p.w.hole||p.w.flame||p.w.stick)){this.bx-=dt;if(this.bx<=0){const g=this.target(p.x,p.y+1.15,p.w.rng||15);this.bx=g?.6:.15;if(g)this.blast(g.x,g.y+g.h*.5,1.3+p.boom*.3,0,35*U()*.6*(.12+.13*p.boom))}}
+  const s=this.sy;if(s&&!this.dead&&!this.clear){s.t-=dt;const g=this.target(s.x,1,15);if(g){const a=Math.atan2(g.y+g.h*.5-1.1,g.x-s.x);s.m.rotation.y=damp(s.m.rotation.y,Math.cos(a)<0?Math.PI:0,10,dt);if(s.t<=0){s.t=.42/p.sentry;this.b.push({x:s.x+Math.cos(a)*.7,y:1.1+Math.sin(a)*.7,vx:Math.cos(a)*30,vy:Math.sin(a)*30,d:7*U(),t:0,L:.6,p:0,h:[],w:WPN[0]});FX.muzzle(s.x+Math.cos(a)*.7,1.1+Math.sin(a)*.7,a,.6);AU.play('turret',.16,1.3)}}}}}
 /* ---------- kovalamaca sonu ---------- */
 Game.chase=function(r){const k={ri:r.ri,rg:r.rg,cash:r.cash||0,parts:r.parts||0,k:r.k||0,fr:r.fr||0,fw:FW(r.ri),mu:r.mu||0,i:PLAN.length-1,ch:1};S.chz[r.ri]=1;save();this.go(Drive,{ri:r.ri,rm:k})};
 Game.chaseEnd=function(d){const r=d.ch.rm,win=d.done=='boss',R=REG[d.ri],tot=Object.values(d.cash).reduce((a,b)=>a+b,0);S.runs++;r.cash+=tot;r.k+=d.k;r.parts+=d.px;if(d.pt)r.pn=[S.pet,d.pt.n];
