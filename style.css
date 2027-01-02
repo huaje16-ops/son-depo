@@ -185,3 +185,6 @@ body:has(#dfork.on) #toast.sm{visibility:hidden}
 #dhud.chs.on~#toast{margin-top:58px}[data-pg=pets] .pbt .bt,[data-pg=pets] .pbt .bt2{font-size:17px;padding:7px 11px;min-height:44px}
 @media(orientation:landscape){[data-pg=pets] .g6 small{display:none}}
 #rmap.lg{font-size:.8em}
+/* burun tuşları yan yana */
+#dhud{--bw:clamp(58px,18.5vw,78px)}#bup,#bdn{width:var(--bw);height:84px;bottom:var(--cb)}#bup{left:12px}#bdn{left:calc(20px + var(--bw))}#bbrake{left:calc(30px + var(--bw)*2);width:clamp(66px,22.5vw,94px)}
+@media(orientation:portrait){#dhud #brobo{bottom:calc(var(--cb) + 126px)}#dspd{bottom:calc(var(--cb) + 206px)}}
