@@ -16,22 +16,22 @@ Object.assign(Drive,{
       const L=new THREE.Mesh(new THREE.ConeGeometry(2.3,9,20,1,true),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));L.rotation.z=Math.PI/2;L.position.set(this.car.L+4.5,.62,0);L.userData.own=1;this.car.g.add(L);
       const q=[];for(const a of this.q){q.push(a);if(a[1]=='z'&&Math.random()<.45)q.push([a[0]+rnd(.6,2),'z',a[2]])}this.q=q.sort((a,b)=>a[0]-b[0])}
     if(e.k=='meteor')tint(0x5a1c2c,.45);if(e.k=='moon')tint(0x6a70d8,.35)},
-  evUpdate(dt){const c=this.car,e=this.ev,cv=this.caveAt(c.x);hemi.intensity=this.hi*(1-.42*cv);if(!e)return;const live=!this.done&&c.hp>0;
-    if(e.k=='sand'){const D=this.cd||20;scene.fog.near=D*.72;scene.fog.far=D+17;if(live&&c.on&&!(c.robo>0))c.vx-=1.1*dt;
+  evUpdate(dt){const c=this.car,e=this.ev,cv=this.caveAt(c.x);hemi.intensity=this.hi*(this.un?1:1-.3*cv);if(!e)return;const live=!this.done&&c.hp>0;
+    const un=!!this.un;if(e.k=='sand'&&!un){const D=this.cd||20;scene.fog.near=D*.72;scene.fog.far=D+17;if(live&&c.on&&!(c.robo>0))c.vx-=1.1*dt;
       if(Math.random()<dt*26)PN.emit({x:this.cx+rnd(4,16),y:this.cy+rnd(-4,7),z:rnd(-2,4),vx:rnd(-26,-17),vy:rnd(-1,1),l:rnd(.7,1.2),s:rnd(2.4,4),s1:rnd(5,7),f:pick([1,2]),c:0xe8b878,a:.2,hold:1});
       if(Math.random()<dt*40)PN.emit({x:this.cx+15,y:this.cy+rnd(-5,7),z:rnd(-3,4),vx:-28,l:1,s:rnd(.06,.13),f:0,c:0xf4d8a0,hold:1})}
     if(e.k=='moon'&&Math.random()<dt*8)PA.emit({x:c.x+rnd(-10,16),y:this.T.h(c.x)+rnd(0,2),z:rnd(-4,3),vy:rnd(.6,1.6),l:2,s:rnd(.08,.2),f:7,c:0xb0b8ff});
     this.evT-=dt;
-    if(e.k=='meteor'){if(live&&this.evT<=0&&c.x<this.rg.dist-20){this.evT=rnd(.9,1.7);const x=c.x+c.vx*1.15+rnd(-4,10);this.mt.push({x,t:0})}
+    if(e.k=='meteor'){if(live&&!un&&this.evT<=0&&c.x<this.rg.dist-20){this.evT=rnd(.9,1.7);const x=c.x+c.vx*1.15+rnd(-4,10);this.mt.push({x,t:0})}
       for(let i=this.mt.length-1;i>=0;i--){const m=this.mt[i],L=1.15,p=m.t/L,h=this.T.h(m.x);m.t+=dt;PA.emit({x:m.x,y:h+.5,z:1.2,l:.07,s:5.2-p*1.8,f:14,c:0xff3020,a:.8});
         const x=m.x+(1-p)*15,y=h+(1-p)*25;for(let k=0;k<2;k++)PA.emit({x:x+rnd(-.3,.3),y:y+rnd(-.3,.3),z:.2,vx:5,vy:8,l:.35,s:2,s1:.5,f:pick([0,3]),c:0xffb040,c1:0xff2000});PN.emit({x,y,z:.3,l:.05,s:1.3,f:0,c:0x3a1c14,hold:1});
         if(m.t>=L){this.mt.splice(i,1);this.blast(m.x,h+.5,3.1,70);FX.chunks(m.x,h+.4,9,this.rg.dirt[0],0,h);if(Math.abs(c.x-m.x)<2.4)this.hurt(c.mhp*.035,'meteor')}}}
     if(e.k=='gold'&&live&&this.evT<=0&&this.it.length<60){this.evT=rnd(.14,.3);const x=c.x+c.vx*.9+rnd(-2,18),o={x,t:'coin',on:1,w:.7,y:this.cy+9,fall:rnd(7,10),m:prop('coin',.85)};o.m.position.set(x,o.y,0);scene.add(o.m);this.it.push(o)}},
 /* ================= yol ayrımı ================= */
-  forkStart(){const d=this.rg.dist;this.forks=[];this.sg=[];this.px=0;this.eg=0;const L=d<800?130:180;const P=d<600||this.ch?[]:d<1000?[.46]:[.27,.63];for(const p of P)this.forks.push({x0:d*p,x1:d*p+L,st:0,T:0})},
+  forkStart(){const d=this.rg.dist;this.forks=[];this.sg=[];this.px=0;this.eg=0;const L=d<800?170:d<1000?220:280;const P=d<600||this.ch?[]:[.42];for(const p of P)this.forks.push({x0:d*p,x1:d*p+L,st:0,T:0})},
   forkUpdate(dt){const c=this.car;for(const f of this.forks){if(f.st==0&&c.x>f.x0-94){if(this.done||c.hp<=0||c.x>f.x0-76){f.st=3;continue}f.st=1;f.T=0;UI.fork(this);AU.play('power',.5,.8)}
       if(f.st==1){f.T+=dt;slowmo(.28,.06);$('#dfork i').style.transform=`scaleX(${clamp(1-f.T/.95,0,1)})`;if(f.T>.95||this.done)this.pickFork(1)}}},
-  pickFork(k){const f=this.forks.find(f=>f.st==1);if(!f)return;f.st=2;f.k=k;UI.fork(null);const{x0,x1}=f,T0=this.T;T0.mods.push({x0,x1,k});if(k>0)T0.ramps=T0.ramps.filter(R=>R[0]+R[1]<x0-4||R[0]>x1+2);else T0.ramps=T0.ramps.filter(R=>R[0]+R[1]<x0-4||R[0]>x0+36&&R[0]+R[1]<x1-36||R[0]>x1+2);
+  pickFork(k){const f=this.forks.find(f=>f.st==1);if(!f)return;f.st=2;f.k=k;UI.fork(null);const{x0,x1}=f,T0=this.T;const M={x0,x1,k};if(k<0){f.th=undPick();f.rg=this.undRg(f.th);M.th=f.th;M.rg=f.rg}T0.mods.push(M);if(k>0)T0.ramps=T0.ramps.filter(R=>R[0]+R[1]<x0-4||R[0]>x1+2);else T0.ramps=T0.ramps.filter(R=>R[0]+R[1]<x0-4||R[0]>x0+36&&R[0]+R[1]<x1-36||R[0]>x1+2);
     for(const i in T0.ch)if(+i>=Math.floor((x0-2)/T0.CL)){dropTree(T0.ch[i]);delete T0.ch[i]}
     const q=this.q.slice(this.qi).filter(a=>a[0]<x0-6||a[0]>x1+6),A=(x,...r)=>q.push([x,...r]);let x;
     const coins=(x,y=1.1)=>{for(let i=0;i<6;i++)A(x+i*1.1,'coin',y+Math.sin(i/5*Math.PI)*1.2)},mid=(x0+x1)/2;
@@ -39,7 +39,7 @@ Object.assign(Drive,{
     else{const mx=Object.entries(this.rg.mix).filter(e=>e[0]!='spitter'),tot=mx.reduce((a,b)=>a+b[1],0),kind=()=>{let t=Math.random()*tot;for(const[k,w]of mx){t-=w;if(t<=0)return k}return'walker'};
       for(x=x0+14;x<x1;x+=rnd(6,10)){const n=2+(Math.random()*3|0);for(let i=0;i<n;i++)A(x+i*rnd(.8,1.5),'z',kind())}if(this.ri>1)A(mid,'z','brute');
       const ob=['barrel','mine','crate','spike','fire'].slice(0,this.ri>2?5:3);for(x=x0+30;x<x1-8;x+=rnd(20,30))if(!T0.rampAt(x)&&!T0.rampAt(x+3))A(x,pick(ob));
-      for(x=x0+22;x<x1-10;x+=rnd(13,20))coins(x);for(const p of[.3,.56,.82])A(lerp(x0,x1,p),'chest');A(mid+18,'nitro',.9);A(lerp(x0,x1,.7),'fuel')}
+      for(x=x0+22;x<x1-10;x+=rnd(13,20))coins(x);for(const p of this.rg.dist<1000?[.3,.56,.82]:[.2,.36,.52,.68,.84])A(lerp(x0,x1,p),'chest');A(mid+18,'nitro',.9);A(lerp(x0,x1,.7),'fuel')}
     this.q=q.sort((a,b)=>a[0]-b[0]);this.qi=0;ev('fork');
     // yol ağzındaki tabela
     {const K=new Kit(),X=x0-10,y=T0.h(X);K.cyl(X,y+1.9,-3,.13,3.8,0x5c3a1e);K.box(X+.3,y+3.3,-2.9,3.2,.9,.14,k>0?0x3f8f3a:0xb8321f,k>0?.18:-.18);K.box(X+.3,y+3.3,-2.8,2.7,.16,.06,0xfff0c8,k>0?.18:-.18);K.cone(X+1.95,y+3.3+(k>0?.3:-.3),-2.8,.3,.6,0xfff0c8,-Math.PI/2+(k>0?.18:-.18));const m=K.mesh();scene.add(m);this.sg.push(m)}
@@ -98,7 +98,7 @@ function petTrail(x0,y0,x1,y1,c){for(let i=0;i<9;i++)PA.emit({x:lerp(x0,x1,i/8),
 /* ================= arayüz ================= */
 Object.assign(UI,{
   fork(d){let f=$('#dfork');if(!f)return;show('#dfork',!!d);if(!d)return;
-    f.innerHTML=`<p>${icon('signpost')}${T('Yol ayrımı!','Fork ahead!')}</p><div><button data-k="1" class="hi">${icon('arrow-fat-up')}<b>${T('Üst yol','High road')}</b><span>${T('Güvenli, para az','Safe, less cash')}</span></button><button data-k="-1" class="lo">${icon('arrow-fat-down')}<b>${T('Alt yol','Low road')}</b><span>${T('Tehlikeli, 3 sandık','Dangerous, 3 chests')}</span></button></div><s><i></i></s>`;
+    f.innerHTML=`<p>${icon('signpost')}${T('Yol ayrımı!','Fork ahead!')}</p><div><button data-k="1" class="hi">${icon('arrow-fat-up')}<b>${T('Üst yol','High road')}</b><span>${T('Güvenli, para az','Safe, less cash')}</span></button><button data-k="-1" class="lo">${icon('arrow-fat-down')}<b>${T('Alt yol','Low road')}</b><span>${T('Sürpriz mekân, çok sandık','Surprise place, many chests')}</span></button></div><s><i></i></s>`;
     f.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();AU.play('click');Drive.pickFork(+b.dataset.k)}))},
   evChip(d){const e=d.ev;H('#dev',e?icon(e.i)+`<span>${T(...e.n)}</span>`:'');$('#dev').style.display=e?'':'none';if(e)setTimeout(()=>{if(Game.m==Drive&&Drive.ev==e&&!Drive.done){UI.toast(T(...e.n).toLocaleUpperCase(S.lang=='en'?'en':'tr')+'!');H('#dev',icon(e.i)+`<span>${T(...e.n)}<small>${T(...e.d)}</small></span>`);AU.play(e.k=='gold'?'win':'roar',.5);setTimeout(()=>{if(Drive.ev==e)H('#dev',icon(e.i)+`<span>${T(...e.n)}</span>`)},5200)}},500)},
   egg(){if(S.eggs<1)return;this.modal(`<div class="eg">${img('egg')}<h2>${T('Çatlıyor…','Hatching…')}</h2></div>`,'egm');AU.play('thunk',.7);setTimeout(()=>AU.play('wood',.7),450);setTimeout(()=>{const r=hatch();if(!r)return this.close();const P=PET[r.i];AU.play('splat1',.7);AU.play('win',.7);

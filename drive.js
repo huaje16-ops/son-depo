@@ -17,10 +17,10 @@ class Backdrop{
 }
 function ambient(rg,x,y,w,dt){
   E.amb=(E.amb||0)+dt*(rg.amb=='snow'?26:rg.amb=='rain'?46:rg.amb=='ash'?16:rg.amb=='spore'?9:7);
-  while(E.amb>1){E.amb--;const px=x+rnd(-w,w),py=y+rnd(-2,9);
+  while(E.amb>1){E.amb--;if(/0$|none|bub/.test(rg.amb))continue;const px=x+rnd(-w,w),py=y+rnd(-2,9);
     if(rg.amb=='snow')PN.emit({x:px,y:py+4,z:rnd(-6,5),vx:-3,vy:-3,l:2.4,s:rnd(.08,.18),f:0,c:0xffffff,hold:1});
     else if(rg.amb=='rain')PN.emit({x:px,y:py+7,z:rnd(-5,5),vx:-5,vy:-24,l:.55,s:.55,f:11,r:-.2,c:0xcfe4f0,a:.5,hold:1});
-    else if(rg.amb=='spore')PA.emit({x:px,y:py-2,z:rnd(-6,5),vx:rnd(-1,1),vy:rnd(.3,1.2),l:3,s:rnd(.08,.2),f:0,c:rg.sky[2]});
+    else if(rg.amb=='spore')PA.emit({x:px,y:py-2,z:rnd(-6,5),vx:rnd(-1,1),vy:rnd(.3,1.2),l:3,s:rnd(.08,.2),f:0,c:rg.sp||rg.sky[2]});
     else if(rg.amb=='ember')PA.emit({x:px,y:py,z:rnd(-7,4),vx:rnd(-.6,.6),vy:rnd(-.3,.8),l:2.2,s:rnd(.08,.2),f:pick([0,7]),c:pick([0xffc040,0xff60a0,0x60d0ff])});
     else if(rg.amb=='ash')PA.emit({x:px,y:py-3,z:rnd(-6,5),vx:rnd(-2,1),vy:rnd(1,3),l:2,s:rnd(.06,.14),f:0,c:0xff7030});
     else if(rg.amb=='leaf')PN.emit({x:px,y:py+3,z:rnd(-5,5),vx:rnd(-3,-1),vy:-1.4,vr:rnd(-4,4),l:2.6,s:rnd(.08,.16),f:15,c:pick([0xc8762a,0x9a8a3a,0xb0502a]),hold:1});
@@ -34,40 +34,41 @@ class Terrain{
     this.ch={};this.CL=32;this.mods=[]}
   base(x){const k=smooth((x-14)/60)*smooth((this.rg.dist+4-x)/50);let h=0;for(const[f,p,a]of this.w)h+=Math.sin(x*f+p)*a;const grow=.55+.6*clamp(x/this.rg.dist,0,1);h*=k*this.rg.amp*grow;for(const m of this.mods)if(x>m.x0&&x<m.x1){const s=smooth((x-m.x0)/36)*smooth((m.x1-x)/36);h=m.k>0?lerp(h,h*.4+4.4,s):lerp(h,h*.9-4.6+Math.sin(x*.8)*.16,s)}return h}
   mod(x){for(const m of this.mods)if(x>m.x0+6&&x<m.x1-6)return m.k;return 0}
+  th(x){for(const m of this.mods)if(m.th&&x>m.x0+5&&x<m.x1-5)return m.rg;return null}
   rampAt(x){for(const R of this.ramps)if(x>R[0]&&x<R[0]+R[1]+.7)return R;return null}
   h(x){let y=this.base(x);const R=this.rampAt(x);if(R){const t=(x-R[0])/R[1];y+=t<=1?R[2]*t*t*(1.6-.6*t):R[2]*(1-(x-R[0]-R[1])/.7)}return y}
   slope(x){return(this.h(x+.15)-this.h(x-.15))/.3}
   chunk(i){
     const rg=this.rg,CL=this.CL,x0=i*CL,r=seeded(rg.seed*99+i),g=new THREE.Group(),v=[],c=[],id=[],st=.8,n=CL/st;
-    const G=col(rg.gr),G2=col(rg.gr2),RD=col(rg.road),D=rg.dirt.map(col);
+    const CC=q=>({G:col(q.gr),G2:col(q.gr2),RD:col(q.road),D:q.dirt.map(col)}),C0=CC(rg),C1=new Map(),cc=x=>{const t=this.mods.length?this.th(x):null;if(!t)return C0;let q=C1.get(t);if(!q)C1.set(t,q=CC(t));return q};
     // [z, dy, renk] kesit satırları; ardışık çiftler bir şerit
     const strip=(z0,z1,f0,f1,cf)=>{const b=v.length/3;for(let k=0;k<=n;k++){const x=x0+k*st;v.push(x,f0(x),z0,x,f1(x),z1);const a=cf(x,k);c.push(a.r,a.g,a.b,a.r,a.g,a.b);if(k){const q=b+k*2;id.push(q-2,q,q-1,q-1,q,q+1)}}};
     const H=x=>this.h(x),B=x=>this.base(x),jit=(C,s=.08)=>{const m=1-s+r()*s*2;return new THREE.Color(C.r*m,C.g*m,C.b*m)};
     const roadY=x=>H(x);
-    strip(3.4,3.4,x=>H(x)-45,x=>H(x)-5+Math.sin(x*.7)*.5,()=>D[2]);
-    strip(3.4,3.4,x=>H(x)-5+Math.sin(x*.7)*.5,x=>H(x)-2+Math.sin(x*1.1+1)*.35,()=>jit(D[1],.05));
-    strip(3.4,3.4,x=>H(x)-2+Math.sin(x*1.1+1)*.35,x=>H(x)-.4,()=>jit(D[0],.05));
-    strip(3.45,3.4,x=>H(x)-.45,x=>H(x)+.02,()=>jit(G,.05));
-    strip(3.4,2.3,H,roadY,()=>jit(G,.06));
-    strip(2.3,-2.3,roadY,roadY,x=>this.rampAt(x)?jit(col(0x8a5a30),.15):jit(RD,.05));
-    strip(-2.3,-5,roadY,x=>lerp(H(x),B(x),.6),()=>jit(G));
-    strip(-5,-12,x=>lerp(H(x),B(x),.6),x=>B(x)*.85+Math.sin(x*.21+3)*.4,()=>jit(G));
-    strip(-12,-28,x=>B(x)*.85+Math.sin(x*.21+3)*.4,x=>B(x)*.6+Math.sin(x*.12)*1.2+.8,()=>jit(G2));
-    strip(-28,-95,x=>B(x)*.6+Math.sin(x*.12)*1.2+.8,x=>B(x)*.3+3,()=>G2);
+    strip(3.4,3.4,x=>H(x)-45,x=>H(x)-5+Math.sin(x*.7)*.5,x=>cc(x).D[2]);
+    strip(3.4,3.4,x=>H(x)-5+Math.sin(x*.7)*.5,x=>H(x)-2+Math.sin(x*1.1+1)*.35,x=>jit(cc(x).D[1],.05));
+    strip(3.4,3.4,x=>H(x)-2+Math.sin(x*1.1+1)*.35,x=>H(x)-.4,x=>jit(cc(x).D[0],.05));
+    strip(3.45,3.4,x=>H(x)-.45,x=>H(x)+.02,x=>jit(cc(x).G,.05));
+    strip(3.4,2.3,H,roadY,x=>jit(cc(x).G,.06));
+    strip(2.3,-2.3,roadY,roadY,x=>this.rampAt(x)?jit(col(0x8a5a30),.15):jit(cc(x).RD,.05));
+    strip(-2.3,-5,roadY,x=>lerp(H(x),B(x),.6),x=>jit(cc(x).G));
+    strip(-5,-12,x=>lerp(H(x),B(x),.6),x=>B(x)*.85+Math.sin(x*.21+3)*.4,x=>jit(cc(x).G));
+    strip(-12,-28,x=>B(x)*.85+Math.sin(x*.21+3)*.4,x=>B(x)*.6+Math.sin(x*.12)*1.2+.8,x=>jit(cc(x).G2));
+    strip(-28,-95,x=>B(x)*.6+Math.sin(x*.12)*1.2+.8,x=>B(x)*.3+3,x=>cc(x).G2);
     // yol çizgileri
     for(let x=x0;x<x0+CL;x+=4){if(this.rampAt(x)||this.rampAt(x+2)||r()<.25)continue;const b=v.length/3;for(let k=0;k<=2;k++){const X=x+k*.9;v.push(X,H(X)+.03,.11,X,H(X)+.03,-.11);c.push(.75,.62,.3,.75,.62,.3);if(k){const q=b+k*2;id.push(q-2,q,q-1,q-1,q,q+1)}}}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.setIndex(id);geo.computeVertexNormals();
     const m=new THREE.Mesh(geo,LAMF);m.receiveShadow=true;m.userData.own=1;g.add(m);
-    const K=new Kit(),P=rg.props,tw=P.reduce((a,p)=>a+p[1],0);
-    for(let k=0;k<13;k++){let t=r()*tw,p=P[0];for(const q of P){t-=q[1];if(t<=0){p=q;break}}const big=/build|sky|ferris|lighth|rocketp|windmill/.test(p[0]);const z=big?-9-r()*30:(r()<.12?2.9:-3.6-Math.pow(r(),1.4)*24),x=x0+r()*CL;if(z>0&&!/rock_s|stump|fence|log/.test(p[0]))continue;if(z>-8.5&&this.mod(x)<0)continue;
+    const K=new Kit(),KG=new Kit(),P=rg.props,tw=P.reduce((a,p)=>a+p[1],0);
+    for(let k=0;k<13;k++){let t=r()*tw,p=P[0];for(const q of P){t-=q[1];if(t<=0){p=q;break}}const big=/build|sky|ferris|lighth|rocketp|windmill/.test(p[0]);const z=big?-9-r()*30:(r()<.12?2.9:-3.6-Math.pow(r(),1.4)*24),x=x0+r()*CL;if(z>0&&!/rock_s|stump|fence|log/.test(p[0]))continue;const th=this.mods.length?this.th(x):null;if(th){const u=th.und;if(!u.props||z>(u.pz?-10:-5.5))continue;const Y=lerp(B(x),B(x)*.6+1,clamp((-z-5)/20,0,1));K.model(u.props[r()*u.props.length|0],x,Y-.15,z,lerp(u.ps[0],u.ps[1],r()),u.pz?(r()*4|0)*Math.PI/2:r()*TAU,u.pt);continue}if(z>-8.5&&this.mod(x)<0)continue;
       const y=z>0?H(x):z>-5?lerp(H(x),B(x),.6):z>-12?lerp(lerp(H(x),B(x),.6),B(x)*.85+Math.sin(x*.21+3)*.4,(-z-5)/7):lerp(B(x)*.85+Math.sin(x*.21+3)*.4,B(x)*.6+Math.sin(x*.12)*1.2+.8,(-z-12)/16);
       K.model(p[0],x,y-.12,z,p[2]*(.75+r()*.5)*(z>0?.6:1),/ferris|neon|windmill/.test(p[0])?rndA(r):big?(r()*4|0)*Math.PI/2+.15:/pump|container|umbr/.test(p[0])?rndA(r):r()*TAU,/build|sky/.test(p[0])?[0xffffff,0xe0c0a0,0xb8c4cc,0xd8b090][r()*4|0]:undefined)}
     for(const R of this.ramps)if(R[0]>=x0&&R[0]<x0+CL)for(const s of[2.35,-2.35])for(let k=1;k<=4;k++){const X=R[0]+R[1]*k/4;K.box(X-.15,(H(X)+B(X))/2,s,.18,Math.max(.2,H(X)-B(X)),.18,0x5c3a1e)}
     if(i>=0&&x0<rg.dist)for(let x=x0+6;x<x0+CL;x+=16){if(this.mod(x))continue;const y=B(x)*.9;K.cyl(x,y+2.6,-6.4,.09,5.6,0x4a3a2c,.03);K.box(x,y+5,-6.4,.12,.12,1.6,0x4a3a2c)}
     // üst yol: korkuluk ve bayraklar · alt yol: mağara
     for(let x=x0;x<x0+CL;x+=3.2){const k=this.mod(x);if(k>0)for(const z of[2.65,-2.65]){const y=H(x),s=Math.atan((H(x+3.2)-y)/3.2);K.box(x,y+.45,z,.16,1,.16,0xe8dcc0);K.box(x+1.6,(y+H(x+3.2))/2+.78,z,3.4,.14,.1,0xd8452e,s);if(z<0&&(x|0)%4==0){K.cyl(x,y+1.9,z,.05,2.6,0x8a8f98);K.cone(x+.42,y+2.9,z,.28,.8,0xffc62e,-Math.PI/2)}}
-      if(k<0){const y=H(x),c=()=>jit(D[1+(r()*2|0)],.16).getHex(),hh=8.6+r()*1.4;for(let j=0;j<3;j++)K.box(x+r(),y+1.2+j*3+r(),-5.6-r()*1.4,3.9,3.5,2.2+r(),c(),(r()-.5)*.3,(r()-.5)*.5);K.box(x+1.6,y+hh+4.6,-2.2,3.9,8.6,9.5,c(),(r()-.5)*.1);if(r()<.75)K.cone(x+r()*2,y+hh-.5,-3+r()*4.5,.28+r()*.25,1.4+r()*1.4,c(),Math.PI);if(r()<.45)K.model('crystal',x+r()*2,y-.1,-4.2,.7+r()*.9,r()*6);if(r()<.4){K.box(x,y+2.6,-4.1,.1,1.1,.1,0x5c3a1e);K.cone(x,y+3.4,-4.1,.24,.6,0xffc040)}}}
-    g.add(K.mesh());scene.add(g);return g}
+      if(k<0){const th=this.th(x),u=th&&th.und;if(!u)continue;const y=(H(x)+H(x+3.2))/2,a=Math.atan((H(x+3.2)-H(x))/3.2);u.d(K,KG,x,y,a,r);continue}}
+    g.add(K.mesh());if(KG.p.length){const m=new THREE.Mesh(KG.geo(),GLOW);m.userData.own=1;g.add(m)}scene.add(g);return g}
   ensure(x,a=2,b=3){const i=Math.floor(x/this.CL);for(let k=i-a;k<=i+b;k++)if(!this.ch[k]){this.ch[k]=this.chunk(k);break}for(const k in this.ch)if(k<i-a-1||k>i+b+1){dropTree(this.ch[k]);delete this.ch[k]}}
   prime(x){for(let i=0;i<9;i++)this.ensure(x)}
   free(){for(const k in this.ch)dropTree(this.ch[k]);this.ch={}}
@@ -142,7 +143,7 @@ const Drive={
     if(this.combo>S.combo)S.combo=this.combo},
   blast(x,y,r,d){FX.boom(x,y,r/3);for(const z of this.z)if(z.st<2&&Math.abs(z.x-x)<r){z.hp-=d*3*(1+this.rp);if(z.hp<=0)this.kill(z,(z.x-x)*4+4)}
     for(const o of this.it)if(o.on&&(o.t=='barrel'||o.t=='mine'||o.t=='crate')&&Math.abs(o.x-x)<r&&o.x!=x)this.brk(o,6);
-    const c=this.car,dx=c.x-x;if(Math.abs(dx)<r+1&&c.hp>0&&!(c.robo>0)){c.vy+=4.5;c.w+=clamp(dx,-1,1)*.8;if(c.st.t!='tank')this.hurt((c.mhp*.016+2)/(1+c.st.plow*.08),'patlama')}},
+    const c=this.car,dx=c.x-x;if(Math.abs(dx)<r+1&&c.hp>0&&!(c.robo>0)){c.vy+=4.5;c.w+=clamp(dx,-1,1)*.8;if(c.st.t!='tank'){const q=this.t-(this.bt||-9);this.bt=this.t<(this.bt||0)?-9:this.t;this.hurt((Math.min(c.mhp,8600*Math.pow(1.06,this.ri-29))*.016+2)*(q>0&&q<.5?.35:1)/(1+c.st.plow*.08),'patlama')}}},
   brk(o,v){if(!o.on)return;o.on=0;scene.remove(o.m);dropTree(o.m);ev(o.t=='barrel'||o.t=='mine'?'barrel':'crate');if(o.t=='barrel'||o.t=='mine'){this.addCash('kill',3,o.x,o.y+2);this.blast(o.x,o.y+.7,4,60)}else{AU.play('wood',.9);FX.chunks(o.x,o.y+1,12,pick([0xa8743c,0x8f6032]),v*.6,o.y);FX.dust(o.x,o.y+.6,5)}},
   phys(dt){if(this.car.robo>0)return this.roboPhys(dt);
     const c=this.car,T0=this.T,st=c.st,ca=Math.cos(c.a),sa=Math.sin(c.a),G=this.ev&&this.ev.k=='moon'?10:19;let fx=0,fy=-G,tq=0,on=0;
@@ -174,7 +175,7 @@ const Drive={
     // ters kaldıysa toparla
     const up=Math.cos(c.a);if(up<.1&&Math.abs(c.vx)<3&&c.hp>0){c.up+=dt;if(c.up>1.1){c.up=0;c.y+=1.6;c.a=Math.atan(this.T.slope(c.x));c.w=0;c.vy=1;this.hurt(c.mhp*.12,'ters');FX.dust(c.x,c.y,8,rg.gr)}}else c.up=0;
     while(this.qi<this.q.length&&this.q[this.qi][0]<c.x+34)this.spawn(this.q[this.qi++]);
-    this.zombies(dt);this.items(dt);this.turret(dt);this.robo(dt);this.petUpdate(dt);this.forkUpdate(dt);this.evUpdate(dt);
+    this.zombies(dt);this.items(dt);this.turret(dt);this.robo(dt);this.petUpdate(dt);this.forkUpdate(dt);this.undUpdate(dt);this.evUpdate(dt);
     if(this.ct>0){this.ct-=dt;if(this.ct<=0)this.combo=0}
     const nd=Math.max(0,c.x);if(nd>this.max){this.cash.dist+=(nd-this.max)*.26*rg.mul;this.max=nd}
     if(!this.done){if(c.x>=rg.dist)this.finish('arrive');else if(c.fuel<=0&&!c.bo&&!(c.robo>0)){c.out=(c.out||0)+dt;if(Math.abs(c.vx)<.9)c.stuck+=dt;else c.stuck=0;if(c.stuck>.8||c.out>9)this.finish('fuel')}}
@@ -229,8 +230,8 @@ const Drive={
     const sp=clamp(c.vx/22,0,1),P=E.portrait,W=P?9.6:19,alt=clamp(c.y-this.T.h(c.x+2)-1.2,0,16),d=camDist(W+(this.ch?P?4:3:0)+sp*2.6,(P?13:8.8+sp*2.4)+(this.ch&&!P?1.5:0))*(1+alt*.05)*(1+this.rz*.16);this.cd=damp(this.cd||d,d,2.5,dt);
     const lead=(P?2.3+sp*1.5:4.5+sp*3)+(this.ch?(P?1.2:2.5)+clamp(c.vx,0,44)*.17:0);this.cx=damp(this.cx,c.x+lead,5,dt);this.cy=damp(this.cy,c.y-alt*.42+this.rz*1.3,5,dt);
     const hh=this.cd*Math.tan(cam.fov*Math.PI/360);placeCam(this.cx,this.cy+(P?-hh*.06:hh*.22),this.cd,P?.17:.13);
-    setSun(c.x+4,c.y,this.rg.sun[2]);this.bd.update(cam.position.x,this.cy);ambient(this.rg,this.cx,this.cy,16,dt);UI.driveHud(this)},
-  free(){AU.engine(0);show('#cboss',0);this.rk=[];this.ch=null;this.extraFree();this.bd.free();this.T.free();for(const z of this.z)freeActor(z.A);for(const o of this.it)if(o.on)dropTree(o.m);dropTree(this.fin);dropTree(this.car.g);this.z=[];this.it=[];this.bul=[];this.sent=0;this.cd=0;PN.clear();PA.clear();FL.length=0}
+    setSun(c.x+4,c.y,this.rg.sun[2]);this.bd.update(cam.position.x,this.cy);ambient(this.un?this.un.rg:this.rg,this.cx,this.cy,16,dt);UI.driveHud(this)},
+  free(){AU.engine(0);show('#cboss',0);this.rk=[];this.ch=null;this.undFree();this.extraFree();this.bd.free();this.T.free();for(const z of this.z)freeActor(z.A);for(const o of this.it)if(o.on)dropTree(o.m);dropTree(this.fin);dropTree(this.car.g);this.z=[];this.it=[];this.bul=[];this.sent=0;this.cd=0;PN.clear();PA.clear();FL.length=0}
 };
 function placeCam(x,y,d,tilt){const s=E.shake,sx=rnd(-1,1)*s*.5,sy=rnd(-1,1)*s*.5;cam.position.set(x+sx,y+Math.sin(tilt)*d+sy,Math.cos(tilt)*d);cam.lookAt(x+sx,y+sy,0);if(s>.1)cam.rotation.z+=rnd(-1,1)*s*.012}
 function setMood(rg,room){
